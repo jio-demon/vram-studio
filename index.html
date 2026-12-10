@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>创客智造 · AI 作品集与折腾笔记</title>
-<meta name="description" content="用 ComfyUI 与 MiniMax H3 做出的图与视频，以及本地 AI 出片的踩坑记录。">
+<title>创客智造 · 创客装置、AI 出片与教学沉淀</title>
+<meta name="description" content="从 Arduino、K210 边缘视觉到无障碍触觉装置，再到本地 ComfyUI 与 MiniMax H3 出图出片，附实测数据与踩坑手记。">
 <meta name="theme-color" content="#0f0f11">
-<link rel="canonical" href="https://makermake.top/">
+<link rel="canonical" href="https://jio-demon.github.io/vram-studio/">
 
 <!-- 社交分享卡片 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="创客智造">
-<meta property="og:title" content="创客智造 · AI 作品集与折腾笔记">
-<meta property="og:description" content="用 ComfyUI 与 MiniMax H3 把想法渲染成画面，附完整提示词与踩坑手记。">
-<meta property="og:image" content="assets/works/w1.jpg">
+<meta property="og:title" content="创客智造 · 创客装置、AI 出片与教学沉淀">
+<meta property="og:description" content="把想法做成能跑的东西：创客装置、边缘 AI、教学课程与本地出片，附实测数据与手记。">
+<meta property="og:image" content="assets/works/m1.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E">
@@ -43,8 +43,8 @@
   <div class="wrap">
     <div class="hero-inner">
       <div>
-        <span class="hero-eyebrow">AI 作品集 · 本地出片实验室</span>
-        <h1>把想法<span class="grad">渲染成画面</span></h1>
+        <span class="hero-eyebrow">创客装置 · AI 出片 · 教学沉淀</span>
+        <h1>把想法<span class="grad">做成能跑的东西</span></h1>
         <p class="lead" id="hero-intro"></p>
         <div class="btn-row">
           <a class="btn btn-primary" href="works.html">浏览作品</a>
@@ -60,17 +60,17 @@
             <div class="stat-label">篇技术笔记</div>
           </div>
           <div>
-            <div class="stat-num">100%</div>
-            <div class="stat-label">本地生成</div>
+            <div class="stat-num" id="stat-maker">0</div>
+            <div class="stat-label">件创客装置</div>
           </div>
         </div>
       </div>
       <div class="hero-art">
         <div class="art-main">
-          <img src="assets/works/w1.jpg" alt="雨夜霓虹街角的赛博朋克插画" width="1024" height="1024" fetchpriority="high">
+          <img src="assets/works/m1.jpg" alt="视障触觉导航装置实物" width="570" height="427" fetchpriority="high">
         </div>
         <div class="art-float">
-          <img src="assets/works/w5.jpg" alt="机械蜂鸟停在指尖的微距特写" width="1024" height="1024">
+          <img src="assets/works/w1.jpg" alt="雨夜霓虹街角的赛博朋克插画" width="1024" height="1024">
         </div>
       </div>
     </div>
@@ -101,8 +101,8 @@
 
 <footer>
   <div class="wrap footer-inner">
-    <span>© 2026 <span class="fn-brand"></span> · 由一台 2 核 2G 的小服务器托管</span>
-    <span class="footer-meta">ComfyUI · MiniMax H3 · Caddy · Ubuntu</span>
+    <span>© 2026 <span class="fn-brand"></span> · 托管于 GitHub Pages</span>
+    <span class="footer-meta">Arduino · K210 · ComfyUI · GitHub Pages</span>
   </div>
 </footer>
 
@@ -118,8 +118,18 @@ mountNav("index.html");
 document.getElementById("hero-intro").textContent = SITE.intro;
 document.getElementById("stat-works").textContent = WORKS.length;
 document.getElementById("stat-posts").textContent = POSTS.length;
+document.getElementById("stat-maker").textContent = WORKS.filter(w => w.kind === "maker").length;
 $$(".fn-brand").forEach(e => (e.textContent = SITE.name));
-renderWorks("#featured", WORKS.slice(0, 6));
+
+// 精选：创客与 AI 两条线交替取，避免首屏被单一类型占满
+const makerPool = WORKS.filter(w => w.kind === "maker");
+const aiPool = WORKS.filter(w => w.kind !== "maker");
+const featured = [];
+for (let i = 0; featured.length < 6 && (i < makerPool.length || i < aiPool.length); i++) {
+  if (i < makerPool.length) featured.push(makerPool[i]);
+  if (featured.length < 6 && i < aiPool.length) featured.push(aiPool[i]);
+}
+renderWorks("#featured", featured);
 renderPostList("#latest", POSTS.slice(0, 3));
 </script>
 </body>

@@ -23,13 +23,14 @@ let modalIndex = -1;       // 当前索引
 function workCard(w) {
   // 优先用作品自带的真实比例（上传台会写入），老数据回退到类型默认比例
   const ratio = w.ratio || (w.type === "video" ? "16 / 9" : "1 / 1");
-  const label = w.type === "video" ? "视频" : "图像";
+  const label = w.kind === "maker" ? "装置" : w.type === "video" ? "视频" : "图像";
+  const badgeCls = w.kind === "maker" ? "maker" : w.type === "video" ? "video" : "";
   return `
     <article class="card" data-id="${esc(w.id)}" tabindex="0" role="button"
              aria-haspopup="dialog" aria-label="查看作品详情：${esc(w.title)}">
       <div class="card-thumb" style="--thumb-ratio:${ratio}">
         <img src="${esc(w.file)}" alt="${esc(w.title)}" loading="lazy" decoding="async">
-        <span class="badge ${w.type === "video" ? "video" : ""}">${label}</span>
+        <span class="badge ${badgeCls}">${label}</span>
       </div>
       <div class="card-body">
         <h3 aria-hidden="true">${esc(w.title)}</h3>
@@ -83,11 +84,18 @@ function openModal(id) {
     .map(t => `<span class="tag">${esc(t)}</span>`)
     .join("");
 
-  // 参考图：生成这条视频时喂给模型的素材
+  // 参考图：AI 作品是喂给模型的素材，创客作品是过程图
   const refs = (w.refs || [])
     .map((src, i) => `<a class="ref-item" href="${esc(src)}" target="_blank" rel="noopener"
-        title="打开参考图 ${i + 1}"><img src="${esc(src)}" alt="参考图 ${i + 1}" loading="lazy"></a>`)
+        title="打开图片 ${i + 1}"><img src="${esc(src)}" alt="图片 ${i + 1}" loading="lazy"></a>`)
     .join("");
+
+  // 创客装置与 AI 出图的字段语义不同，标签随之切换
+  const isMaker = w.kind === "maker";
+  const refsLabel = isMaker ? "过程图" : "参考图";
+  const paramsLabel = isMaker ? "器件与工艺" : "生成参数";
+  const ideaLabel = isMaker ? "设计思路" : "提示词";
+  const noteLabel = isMaker ? "工程手记" : "手记";
 
   // 有视频源就放播放器（封面做 poster），否则显示图片
   const media = w.video
@@ -102,21 +110,21 @@ function openModal(id) {
       <div class="card-meta" style="margin-top:6px">${fmtDate(w.date)} · ${esc(w.model)}</div>
       ${tags ? `<div class="modal-tags">${tags}</div>` : ""}
 
-      ${refs ? `<div class="modal-section-label">参考图 ${(w.refs || []).length}</div>
+      ${refs ? `<div class="modal-section-label">${refsLabel} ${(w.refs || []).length}</div>
                 <div class="modal-refs">${refs}</div>` : ""}
 
-      <div class="modal-section-label">生成参数</div>
-      <dl class="kv">${params}</dl>
+      ${params ? `<div class="modal-section-label">${paramsLabel}</div>
+      <dl class="kv">${params}</dl>` : ""}
 
-      <div class="modal-section-label">
-        <span>提示词</span>
-        <button class="btn-copy" id="copy-prompt" type="button"
-                data-prompt="${esc(w.prompt)}">复制</button>
+      ${w.prompt ? `<div class="modal-section-label">
+        <span>${ideaLabel}</span>
+        ${isMaker ? "" : `<button class="btn-copy" id="copy-prompt" type="button"
+                data-prompt="${esc(w.prompt)}">复制</button>`}
       </div>
-      <div class="prompt-box">${esc(w.prompt)}</div>
+      <div class="prompt-box">${esc(w.prompt)}</div>` : ""}
 
-      <div class="modal-section-label">手记</div>
-      <p class="modal-note">${esc(w.note)}</p>
+      ${w.note ? `<div class="modal-section-label">${noteLabel}</div>
+      <p class="modal-note">${esc(w.note)}</p>` : ""}
 
       <div class="modal-navbar">
         <button class="modal-navbtn" id="modal-prev" ${hasPrev ? "" : "disabled"} style="${hasPrev ? "" : "opacity:.35;cursor:default"}">← 上一件</button>
@@ -309,7 +317,7 @@ function renderPost(selector) {
   document.title = p.title + " · " + SITE.name;
 
   // 文章页 canonical + 分享卡片随文章变化（?id= 是同一页面，需动态设置）
-  const canonical = "https://makermake.top/post.html?id=" + p.id;
+  const canonical = "https://jio-demon.github.io/vram-studio/post.html?id=" + p.id;
   const setMeta = (selector, attr, value) => {
     let el = document.head.querySelector(selector);
     if (!el) {

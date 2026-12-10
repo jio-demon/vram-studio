@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>作品 · 创客智造</title>
-<meta name="description" content="用 ComfyUI 与 MiniMax H3 生成的图像与视频作品，附完整提示词与采样参数。">
+<meta name="description" content="创客硬件装置与 AI 生成图像视频，附器件工艺、实测数据、设计思路与完整提示词。">
 <meta name="theme-color" content="#0f0f11">
-<link rel="canonical" href="https://makermake.top/works.html">
+<link rel="canonical" href="https://jio-demon.github.io/vram-studio/works.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -38,8 +38,9 @@
     </div>
     <div class="filters" role="group" aria-label="按类型筛选">
       <button class="chip active" data-f="all" type="button">全部</button>
-      <button class="chip" data-f="image" type="button">图像</button>
-      <button class="chip" data-f="video" type="button">视频</button>
+      <button class="chip" data-f="maker" type="button">创客装置</button>
+      <button class="chip" data-f="image" type="button">AI 图像</button>
+      <button class="chip" data-f="video" type="button">AI 视频</button>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -50,7 +51,7 @@
 <footer>
   <div class="wrap footer-inner">
     <span>© 2026 <span class="fn-brand"></span></span>
-    <span class="footer-meta">点开任意作品可查看提示词与参数</span>
+    <span class="footer-meta">点开任意作品可查看器件工艺、实测数据或提示词</span>
   </div>
 </footer>
 
@@ -65,11 +66,18 @@
 mountNav("works.html");
 $$(".fn-brand").forEach(e => (e.textContent = SITE.name));
 
+const FILTERS = {
+  all:   { test: () => true,                    unit: " 件" },
+  maker: { test: w => w.kind === "maker",       unit: " 件装置" },
+  image: { test: w => w.kind !== "maker" && w.type === "image", unit: " 件图像" },
+  video: { test: w => w.kind !== "maker" && w.type === "video", unit: " 件视频" }
+};
+
 function applyFilter(f) {
-  const items = f === "all" ? WORKS : WORKS.filter(w => w.type === f);
+  const cfg = FILTERS[f] || FILTERS.all;
+  const items = WORKS.filter(cfg.test);
   renderWorks("#grid", items);
-  document.getElementById("count").textContent =
-    items.length + (f === "all" ? " 件" : f === "image" ? " 件图像" : " 件视频");
+  document.getElementById("count").textContent = items.length + cfg.unit;
 }
 
 $$(".chip").forEach(c => {
