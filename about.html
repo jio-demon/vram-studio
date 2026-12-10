@@ -1,108 +1,12 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>关于 · 创客智造</title>
-<meta name="description" content="关于创客智造：一间堆满散热器的工作间，和无数个等出图的深夜。记录本地 AI 出图的实战与踩坑。">
-<meta name="theme-color" content="#0f0f11">
-<link rel="canonical" href="https://jio-demon.github.io/vram-studio/about.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css">
-</head>
-<body>
-
-<a class="skip-link" href="#main">跳到主要内容</a>
-
-<header class="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span id="brand-name">创客智造</span>
-    </a>
-    <nav class="nav-links" id="nav-links" aria-label="主导航"></nav>
-    <button class="nav-toggle" id="nav-toggle" type="button"
-            aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</header>
-
-<main id="main">
-
-<section class="block">
-  <div class="wrap">
-    <div class="block-head"><h2>关于</h2></div>
-    <div class="about-grid">
-
-      <div class="prose" style="max-width:none">
-        <p id="about-intro"></p>
-
-        <h2>这里会更新什么</h2>
-        <ul>
-          <li>做出来的硬件装置：从传感器选型到机械结构，附实测数据和失败的那部分</li>
-          <li>边缘 AI 与云端视觉的取舍，以及自己训小模型的完整链路</li>
-          <li>课程设计与教学复盘：学时怎么排、考核怎么加权、出勤实际如何</li>
-          <li>本地出图与出视频的作品，附完整提示词和参数</li>
-          <li>ComfyUI 工作流的改造记录</li>
-        </ul>
-
-        <h2>两条线</h2>
-        <p>一条是<strong>创客与教学</strong>：带学生做 Arduino、K210、3D 打印和机器人搭建，沉淀了 Arduino 基础与进阶、物联网、百变机器人、创客发明家等多套课件；自己也做装置，方向偏无障碍与医疗康复。</p>
-        <p>另一条是<strong>本地 AI 出片</strong>：在改装显存的 2080 Ti 上跑 ComfyUI 与 MiniMax H3，把踩过的坑量化记下来。</p>
-        <p>两条线的共同点是：都要求东西真的能跑起来，而不是停在方案里。所以这里的每篇记录都尽量带上实测数字，包括不好看的那些。</p>
-
-        <h2>联系</h2>
-        <div class="link-row" id="about-links"></div>
-      </div>
-
-      <div>
-        <div class="spec-card">
-          <div class="spec-card-label">主力设备</div>
-          <table class="spec-table">
-            <tr><td>显卡</td><td>RTX 2080 Ti（改装显存）</td></tr>
-            <tr><td>CPU</td><td>i7-10870H 八核</td></tr>
-            <tr><td>内存</td><td>32GB DDR4 2400</td></tr>
-            <tr><td>存储</td><td>KIOXIA 960GB + Kingston 1.44TB</td></tr>
-            <tr><td>主屏</td><td>34.7 英寸带鱼屏</td></tr>
-          </table>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-card-label">常用工具</div>
-          <table class="spec-table">
-            <tr><td>出图</td><td>ComfyUI（Desktop 版）</td></tr>
-            <tr><td>出视频</td><td>MiniMax H3</td></tr>
-            <tr><td>硬件</td><td>Arduino / ESP32 / K210 / 树莓派</td></tr>
-            <tr><td>图形化</td><td>Mixly · Mind+ · 柴火编程</td></tr>
-            <tr><td>结构</td><td>SolidWorks + 3D 打印 + 激光切割</td></tr>
-            <tr><td>站点</td><td>纯静态站（无构建）</td></tr>
-            <tr><td>托管</td><td>GitHub Pages</td></tr>
-          </table>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  <div class="wrap footer-inner">
-    <span>© 2026 <span class="fn-brand"></span></span>
-  </div>
-</footer>
-
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script>
-mountNav("about.html");
-$$(".fn-brand").forEach(e => (e.textContent = SITE.name));
-document.getElementById("about-intro").textContent = SITE.intro;
-document.getElementById("about-links").innerHTML = SITE.links
-  .map(l => `<a class="link-pill" href="${l.url}">${l.label}</a>`)
-  .join("");
-</script>
-</body>
-</html>
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>关于 · 创客智造</title><meta name="description" content="一间堆满散热器和杜邦线的工作间。创客装置与教学沉淀，加上本地 AI 出图出片的实战记录。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/about.html"><meta property="og:type" content="website"><meta property="og:title" content="关于 · 创客智造"><meta property="og:description" content="一间堆满散热器和杜邦线的工作间。创客装置与教学沉淀，加上本地 AI 出图出片的实战记录。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/works/m1.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/about.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class> 笔记 </a><a href="/vram-studio/about" class="active" aria-current="page"> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="block-head" data-reveal><h2>关于</h2></div> <div class="about-grid"> <div class="prose" style="max-width:none"> <p>一间堆满散热器和杜邦线的工作间。前半段在讲台上带学生做 Arduino、K210 和 3D 打印，后半段在本地跑 ComfyUI 与 MiniMax H3 出图出片。这里放做出来的装置、写过的课程，以及一路踩过的坑——包括失败的那部分。</p> <h2>这里会更新什么</h2> <ul> <li>做出来的硬件装置：从传感器选型到机械结构，附实测数据和失败的那部分</li> <li>边缘 AI 与云端视觉的取舍，以及自己训小模型的完整链路</li> <li>课程设计与教学复盘：学时怎么排、考核怎么加权、出勤实际如何</li> <li>本地出图与出视频的作品，附完整提示词和参数</li> <li>ComfyUI 工作流的改造记录</li> </ul> <h2>两条线</h2> <p>
+一条是<strong>创客与教学</strong>：带学生做 Arduino、K210、3D 打印和机器人搭建，沉淀了 Arduino
+            基础与进阶、物联网、百变机器人、创客发明家等多套课件；自己也做装置，方向偏无障碍与医疗康复。
+</p> <p>
+另一条是<strong>本地 AI 出片</strong>：在改装显存的 2080 Ti 上跑 ComfyUI 与
+            MiniMax H3，把踩过的坑量化记下来。
+</p> <p>
+两条线的共同点是：都要求东西真的能跑起来，而不是停在方案里。所以这里的每篇记录都尽量带上实测数字，包括不好看的那些。
+</p> <p>
+目前站内有 19 件作品（其中 9 件是自己做的装置）、17
+篇笔记。装置那部分大多配了完整手记，点开作品就能顺着读下去。
+</p> <h2>联系</h2> <div class="link-row"> <a class="link-pill" href="https://github.com/jio-demon" target="_blank" rel="noopener"> GitHub </a><a class="link-pill" href="https://space.bilibili.com/821413" target="_blank" rel="noopener"> Bilibili </a><a class="link-pill" href="mailto:83571096@qq.com"> 邮箱 </a> </div> </div> <div> <div class="spec-card" data-reveal> <div class="spec-card-label">主力设备</div> <table class="spec-table"> <tr><td>显卡</td><td>RTX 2080 Ti（改装显存）</td></tr><tr><td>CPU</td><td>i7-10870H 八核</td></tr><tr><td>内存</td><td>32GB DDR4 2400</td></tr><tr><td>存储</td><td>KIOXIA 960GB + Kingston 1.44TB</td></tr><tr><td>主屏</td><td>34.7 英寸带鱼屏</td></tr> </table> </div> <div class="spec-card" data-reveal> <div class="spec-card-label">常用工具</div> <table class="spec-table"> <tr><td>出图</td><td>ComfyUI（Desktop 版）</td></tr><tr><td>出视频</td><td>MiniMax H3</td></tr><tr><td>硬件</td><td>Arduino / ESP32 / K210 / 树莓派</td></tr><tr><td>图形化</td><td>Mixly · Mind+</td></tr><tr><td>结构</td><td>SolidWorks + 3D 打印 + 激光切割</td></tr><tr><td>站点</td><td>Astro 静态生成 + GSAP</td></tr><tr><td>托管</td><td>GitHub Pages</td></tr> </table> </div> </div> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer>  <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script>  <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html>

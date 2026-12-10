@@ -1,0 +1,65 @@
+---
+/**
+ * 作品卡片 —— 渐进式披露第一层
+ *
+ * 静态只呈现：图 + 标题。
+ * 年份 / 类型 / 主控在悬停（或触屏常显）时浮现，
+ * 参数、手记、过程图全部留到弹层与笔记里。
+ */
+import { url, year } from "../lib/url";
+
+interface Work {
+  id: string;
+  title: string;
+  type: string;
+  kind: string;
+  date: string;
+  model?: string;
+  file: string;
+  ratio?: string;
+  video?: string;
+}
+
+interface Props {
+  work: Work;
+  /** 入场序号，用于 GSAP stagger */
+  index?: number;
+  /** 首屏内的卡片用 eager，避免懒加载判定延迟导致空白 */
+  eager?: boolean;
+}
+
+const { work: w, index = 0, eager = false } = Astro.props;
+
+const ratio = w.ratio || (w.type === "video" ? "16 / 9" : "1 / 1");
+const label = w.kind === "maker" ? "装置" : w.type === "video" ? "视频" : "图像";
+const badgeCls = w.kind === "maker" ? "maker" : w.type === "video" ? "video" : "";
+---
+
+<article
+  class="card"
+  data-id={w.id}
+  data-reveal
+  style={`--i:${index}`}
+  tabindex="0"
+  role="button"
+  aria-haspopup="dialog"
+  aria-label={`查看作品详情：${w.title}`}
+>
+  <div class="card-thumb" style={`--thumb-ratio:${ratio}`}>
+    <img
+      src={url(w.file)}
+      alt={w.title}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
+    <span class={`badge ${badgeCls}`}>{label}</span>
+    <div class="card-veil" aria-hidden="true">
+      <span class="card-year">{year(w.date)}</span>
+      {w.model && <span class="card-model">{w.model}</span>}
+    </div>
+  </div>
+  <div class="card-body">
+    <h3>{w.title}</h3>
+    <span class="card-more" aria-hidden="true">详情 →</span>
+  </div>
+</article>

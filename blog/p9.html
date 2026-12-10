@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>我把群晖接进智能体：ComfyUI 的产出从此自动进 NAS · 创客智造</title><meta name="description" content="ComfyUI 的素材和成品视频从此落地即归档：SMB 直连 + 自写轮询脚本，本地一份不动、NAS 按日期归档。三个真坑：写一半的文件也会被复制、net use 会话重启即忘、群晖的 sshd 根本没开 sftp。这篇按当时的实施记录复现整条链路。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/p9.html"><meta property="og:type" content="website"><meta property="og:title" content="我把群晖接进智能体：ComfyUI 的产出从此自动进 NAS · 创客智造"><meta property="og:description" content="ComfyUI 的素材和成品视频从此落地即归档：SMB 直连 + 自写轮询脚本，本地一份不动、NAS 按日期归档。三个真坑：写一半的文件也会被复制、net use 会话重启即忘、群晖的 sshd 根本没开 sftp。这篇按当时的实施记录复现整条链路。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/works/m1.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/p9.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Sat Oct 17 2026 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">NAS</span> <span>约 6 分钟读完</span> </div> <h1>我把群晖接进智能体：ComfyUI 的产出从此自动进 NAS</h1> <p>家里那台群晖（NAS2024，DSM 7.x，192.168.31.87）一直躺在局域网里干轻活，而我这边 ComfyUI 的素材和成品视频越堆越多——几千张图、几百段视频，每一张都是 seed 和参数的组合，丢了就再也复现不出来。这篇记录怎么把 NAS 接进智能体的产出链路，目标是敲定的一句话：<strong>文件落地即上 NAS，本地一份不动，NAS 一份按日期归档</strong>。</p>
+<h2 id="选型为什么不走现成方案">选型：为什么不走现成方案</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>为什么没用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synology Drive 客户端</td>
+<td>全自动、6690 端口现成</td>
+<td>同步规则不透明，还会想「接管」整个目录</td>
+</tr>
+<tr>
+<td>rsync over SSH</td>
+<td>增量、可校验</td>
+<td>Windows 没原生 rsync，装 cwRsync/进 WSL 徒增依赖</td>
+</tr>
+<tr>
+<td>SMB + 自写轮询脚本</td>
+<td>零新依赖、规则全在自己手里</td>
+<td>（选它）✅</td>
+</tr>
+</tbody>
+</table>
+<p>决定性的需求其实只有一条：<strong>本地文件一个都不能动</strong>。ComfyUI 的 /view 和历史记录引用的都是本地路径，挪走就是 404。所以这不是「同步盘」，是「复制归档」——本地是工作区，NAS 是档案馆。想通这一点，方案就自然浮现了：一个小脚本，5 秒一轮，只复制不搬移。</p>
+<h2 id="端到端链路">端到端链路</h2>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>ComfyUI  input / output\video</span></span>
+<span class="line"><span>  → comfy_sync.py（5 秒轮询，本地保留）</span></span>
+<span class="line"><span>  → SMB → \\192.168.31.87\AI-Output</span></span>
+<span class="line"><span>      ├─ 素材/2026-09-22/…</span></span>
+<span class="line"><span>      └─ 成品视频/2026-09-22/…</span></span>
+<span class="line"><span>  → Windows 计划任务 ComfyUI-NAS-Sync 开机自启</span></span></code></pre>
+<p>NAS 侧专门建了 <code>AI-Output</code> 共享文件夹、专用账号 <code>workbuddy</code>，权限只给这一个目录。两条作业线：input 目录进「素材」，output/video 进「成品视频」，都按本地文件的 mtime 归进 <code>YYYY-MM-DD</code> 子目录——想找「那天出的片」，按日期翻就行。排除清单里最显眼的是 <code>minimax_seg_cache</code>：1.5G 的临时分段缓存，同步它纯属浪费生命。</p>
+<h2 id="坑一写一半的文件也会被复制">坑一：写一半的文件也会被复制</h2>
+<p>轮询式同步最经典的问题：ComfyUI 写一段大视频不是原子操作，轮询赶上写到一半，照样复制成功——落进 NAS 的是个打不开的坏副本，而且不报任何错。</p>
+<p>解法是给文件设「稳定期」：mtime 三秒没变、体积大于 0，才认定写完了可以动手；外加 <code>.tmp</code> / <code>.part</code> / <code>.crdownload</code> 黑名单双保险。从此坏副本绝迹。</p>
+<h2 id="坑二net-use-重启就忘nas-又不许匿名">坑二：net use 重启就忘，NAS 又不许匿名</h2>
+<p>第一版用 <code>net use</code> 建连接。重启后 SMB 会话丢了，而 NAS 不允许匿名访问，常驻进程从此一直「NAS 不可达」——日志安静得像一切正常，直到我发现 NAS 侧几天没有新文件。</p>
+<p>根治是把凭据写进 Windows 凭据管理器：<code>cmdkey /add:192.168.31.87 /user:workbuddy /pass:…</code>。之后访问 UNC 路径时 Windows 自动按需建会话，重启也有效，脚本里连密码都不用落。脚本另留了自动重连逻辑，里面还藏着个小坑：重连前必须先 <code>net use /delete</code> 清掉坏会话，否则报「多个连接不允许」——清完再连，配合 120 秒冷却防止刷屏。</p>
+<h2 id="坑三群晖的-ssh-能连sftp-是关的">坑三：群晖的 SSH 能连，sftp 是关的</h2>
+<p>想留一条 SSH 备援通道（SMB 挂了的时候救急）。免密钥都配好了——公钥写进群晖的 authorized_keys，paramiko 一调 <code>open_sftp</code> 直接 <code>Channel closed</code>：群晖的 sshd 默认<strong>没启用 sftp 子系统</strong>。</p>
+<p>传文件改走 stdin 管道，或者 <code>scp -O</code> 走老协议。这条备援通道最终没派上日常用场，但排障时能 ls 一眼 NAS 侧目录，值回票价。</p>
+<h2 id="验证备份不算备份恢复才算">验证：备份不算备份，恢复才算</h2>
+<p>首跑日志：39 个文件全部落位——素材里的 Gemini 出图、微信图、音色 wav，成品视频里一排 ref2va 的测试片，各归各的日期目录。之后每天新出的图和片自动出现，不用任何人操心。</p>
+<p>真正的考验是一次手滑：NAS 侧某个日期目录被我删了。<code>--once</code> 补跑一遍全量归位——「本地保留 + 复制式归档」的架构在这里救了我：<strong>源端永远在，NAS 只是副本</strong>。删掉 NAS 侧文件永远只是少一份拷贝，不是事故。</p>
+<h2 id="和智能体的关系">和智能体的关系</h2>
+<p>这条链路真正值钱的地方，是它对智能体完全透明：一个 <code>--once</code> 是可调用的原语，一个 <code>sync.log</code> 是可读的状态。智能体巡检读日志就知道今天产出有没有落库、落了多少；出了异常，书房小爱报一声——和之前接 Home Assistant 那条语音通道是同一个思路。</p>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li>sync.log 里的异常接进小爱播报，做到「坏了不用看屏幕也知道」</li>
+<li>NAS 侧开快照（Snapshot Replication 套件已经装了），把「手滑删目录」这种我亲自演示过的事故也兜住</li>
+<li>成品视频建「过审」白名单，草稿和成品分级归档</li>
+</ul>  <nav class="post-nav"> <a href="/vram-studio/blog/p2"> <span>上一篇 · 较新</span> H3 提示词怎么写才不像 AI 味 </a> <a class="r" href="/vram-studio/blog/p8"> <span>下一篇 · 较旧</span> 给智能体派了个单：从一句话到四个站在桌上的小人 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#选型为什么不走现成方案" data-h="选型为什么不走现成方案"> 选型：为什么不走现成方案 </a><a href="#端到端链路" data-h="端到端链路"> 端到端链路 </a><a href="#坑一写一半的文件也会被复制" data-h="坑一写一半的文件也会被复制"> 坑一：写一半的文件也会被复制 </a><a href="#坑二net-use-重启就忘nas-又不许匿名" data-h="坑二net-use-重启就忘nas-又不许匿名"> 坑二：net use 重启就忘，NAS 又不许匿名 </a><a href="#坑三群晖的-ssh-能连sftp-是关的" data-h="坑三群晖的-ssh-能连sftp-是关的"> 坑三：群晖的 SSH 能连，sftp 是关的 </a><a href="#验证备份不算备份恢复才算" data-h="验证备份不算备份恢复才算"> 验证：备份不算备份，恢复才算 </a><a href="#和智能体的关系" data-h="和智能体的关系"> 和智能体的关系 </a><a href="#下一步" data-h="下一步"> 下一步 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer>  <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script>  <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>

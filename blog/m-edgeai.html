@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>一百张照片训一个模型：K210 边缘视觉的三个实战项目 · 创客智造</title><meta name="description" content="佛山创客大赛现场跑的三分类图标识别，自建数据集只有 100 张（34/36/30）；逗猫机器用 YOLOv2 认出 cat 就摆舵机开激光；还有从零标注到 kmodel 的完整自训练链路。边缘端最大的优势不是算力，是不联网也能演示。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/m-edgeai.html"><meta property="og:type" content="website"><meta property="og:title" content="一百张照片训一个模型：K210 边缘视觉的三个实战项目 · 创客智造"><meta property="og:description" content="佛山创客大赛现场跑的三分类图标识别，自建数据集只有 100 张（34/36/30）；逗猫机器用 YOLOv2 认出 cat 就摆舵机开激光；还有从零标注到 kmodel 的完整自训练链路。边缘端最大的优势不是算力，是不联网也能演示。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/posts/fs-site-a.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/m-edgeai.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Thu Aug 27 2020 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">边缘AI</span> <span>约 5 分钟读完</span> </div> <h1>一百张照片训一个模型：K210 边缘视觉的三个实战项目</h1> <p>2019 到 2021 年间做了一批 K210 / Maixduino 的视觉项目。回头看，这批东西真正的价值不在模型多准，而在<strong>它们能在没有网络的教室里跑起来</strong>——这对我当时的教学场景是决定性优势。</p>
+<p><img src="/vram-studio/assets/posts/fs-site-a.jpg" alt="比赛现场"></p>
+<h2 id="项目一图标识别100-张样本够用">项目一：图标识别，100 张样本够用</h2>
+<p>佛山创客大赛现场题：摄像头对准图标，本地判断类别，屏幕打出结果。</p>
+<p><img src="/vram-studio/assets/posts/fs-site-b.jpg" alt="现场装置"></p>
+<p>数据集是自己拍的，三类各三十来张：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>样本数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p</td>
+<td>34</td>
+</tr>
+<tr>
+<td>qian</td>
+<td>36</td>
+</tr>
+<tr>
+<td>tanhao</td>
+<td>30</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+<p>训出的 <code>tubiao.kmodel</code> 约 1.99 MB，放进 SD 卡。运行代码短到可以整段贴出来：</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E6EDF3">sensor.set_windowing((</span><span style="color:#79C0FF">224</span><span style="color:#E6EDF3">, </span><span style="color:#79C0FF">224</span><span style="color:#E6EDF3">))</span></span>
+<span class="line"><span style="color:#E6EDF3">kpu.load(</span><span style="color:#A5D6FF">"/sd/tubiao.kmodel"</span><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#E6EDF3">classes </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> [</span><span style="color:#A5D6FF">'p'</span><span style="color:#E6EDF3">, </span><span style="color:#A5D6FF">'qian'</span><span style="color:#E6EDF3">, </span><span style="color:#A5D6FF">'tanhao'</span><span style="color:#E6EDF3">]</span></span>
+<span class="line"><span style="color:#8B949E"># 推理后取最大概率那一类，画字符串到屏幕</span></span></code></pre>
+<p>Mixly 侧的板型是 <code>MicroPython[K210_MixPY]</code>，图形化和 Python 两套都留了。</p>
+<p><img src="/vram-studio/assets/posts/fs-run-b.jpg" alt="运行截图"></p>
+<p><strong>100 张能训出可用的三分类，前提是拍摄条件一致。</strong> 背景、光照、角度都尽量固定，模型学的其实是「这几个特定图案在这特定环境下长什么样」。现场演示的可控性远高于开放场景，所以这个样本量成立；换成随手拍的开放场景就不够了。</p>
+<p>这也是我后来讲课的标准入门案例：让学生自己拍一百张、自己训一个模型、当场看到识别结果。比讲十页神经网络原理有用得多——<strong>门槛低到能在一节课内闭环</strong>，这才是教学设计的关键。</p>
+<p><img src="/vram-studio/assets/posts/fs-icon.jpg" alt="识别用的图标素材"></p>
+<h2 id="项目二逗猫机器yolov2-认出猫就动">项目二：逗猫机器，YOLOv2 认出猫就动</h2>
+<p>Maixduino 跑 YOLOv2 的 20 类模型（<code>20class.kmodel</code>），anchor 五组、置信度阈值 0.5 / NMS 0.3。逻辑非常直接：</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#FF7B72">if</span><span style="color:#E6EDF3"> classid() </span><span style="color:#FF7B72">==</span><span style="color:#79C0FF"> 7</span><span style="color:#E6EDF3">:   </span><span style="color:#8B949E"># COCO 第 7 类是 cat</span></span>
+<span class="line"><span style="color:#8B949E">    # 双舵机三段摆动 + 激光开关</span></span></code></pre>
+<p>两个舵机接 pin13 / pin14，PWM 频率 50Hz，占空比换算公式是 <code>duty = 角度/18 + 2.5</code>（对应 0.5–2.5ms 脉宽）。识别到猫就执行三段摆动动作，同时 pin3 控制激光开关。</p>
+<p>这个项目的巧妙处在于<strong>完全不需要训练</strong>——直接用现成的 20 类预训练模型，只取其中一个类别做触发条件。想做「见到某个东西就动」的装置，这是成本最低的路径。</p>
+<h2 id="项目三从标注到模型的完整链路">项目三：从标注到模型的完整链路</h2>
+<p>另一个项目留下了完整的自训练痕迹，可以看出当时的工作流：</p>
+<ul>
+<li><code>data/xml</code> 71 个标注文件，标签全是 <code>bixin</code>（比心手势）</li>
+<li><code>data1/xml</code> 30 个，同样是 <code>bixin</code></li>
+<li><code>sjb/output/train</code> 石头剪刀布三类：stone 45 / scissors 52 / paper 58</li>
+</ul>
+<p>产出的模型文件包括 <code>bixin.kmodel</code>、<code>dogcat.kmodel</code>、<code>sjb.kmodel</code>，以及转换后的 <code>MobileNet.tflite</code>（7.67MB）和 <code>yolov2.tflite</code>（7.34MB）。</p>
+<p><strong>样本量都在几十张这个级别。</strong> 这不是偷懒，是边缘端小任务的合理规模——单手势、固定背景、可控光照，几十张标注就能收敛到可用。反倒是当年为了「显得专业」去堆几千张的做法，往往因为标注质量参差而效果更差。</p>
+<h2 id="边缘端的真正优势">边缘端的真正优势</h2>
+<p>这批项目做下来，我对 K210 这类芯片的判断是：</p>
+<ol>
+<li><strong>不联网</strong>是最大卖点。比赛现场、教室、展会，网络永远不可靠。本地推理意味着演示永远不会因为 WiFi 挂了而失败。</li>
+<li><strong>模型小到能塞进 SD 卡</strong>，2MB 级别的 kmodel 加载几乎瞬间完成，开机即演示。</li>
+<li><strong>代价是任务必须窄</strong>。三分类、单手势、固定场景可以；开放场景多目标就别指望了。</li>
+</ol>
+<p>对比同期做的树莓派 + 云端 API 方案（驾车违规检测那个），差别非常清楚：云端方案能判五类复杂行为，但每次识别都要上传照片、等返回，网络一差就卡住；K210 方案只能判三类简单图标，但按下就跑，从不失手。</p>
+<p><strong>演示场合选边缘，能力上限选云端。</strong> 这个取舍我至今没变过。</p> <div class="related-works"> <div class="related-label">相关作品</div> <div class="grid grid-tight"> <article class="card" data-id="m7" data-reveal style="--i:0" tabindex="0" role="button" aria-haspopup="dialog" aria-label="查看作品详情：K210 图标识别（佛山创客大赛现场）"> <div class="card-thumb" style="--thumb-ratio:1000 / 777"> <img src="/vram-studio/assets/works/m7.jpg" alt="K210 图标识别（佛山创客大赛现场）" loading="lazy" decoding="async"> <span class="badge maker">装置</span> <div class="card-veil" aria-hidden="true"> <span class="card-year">2020</span> <span class="card-model">K210 + KPU 自训练三分类模型</span> </div> </div> <div class="card-body"> <h3>K210 图标识别（佛山创客大赛现场）</h3> <span class="card-more" aria-hidden="true">详情 →</span> </div> </article> </div> </div> <nav class="post-nav"> <a href="/vram-studio/blog/p5"> <span>上一篇 · 较新</span> 一句话让智能体接管 ComfyUI：我把 H3 出片做成了一场对话 </a> <a class="r" href="/vram-studio/blog/p1"> <span>下一篇 · 较旧</span> 把 2080 Ti 改成 22GB 显存：一次不太理智的硬件手术 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#项目一图标识别100-张样本够用" data-h="项目一图标识别100-张样本够用"> 项目一：图标识别，100 张样本够用 </a><a href="#项目二逗猫机器yolov2-认出猫就动" data-h="项目二逗猫机器yolov2-认出猫就动"> 项目二：逗猫机器，YOLOv2 认出猫就动 </a><a href="#项目三从标注到模型的完整链路" data-h="项目三从标注到模型的完整链路"> 项目三：从标注到模型的完整链路 </a><a href="#边缘端的真正优势" data-h="边缘端的真正优势"> 边缘端的真正优势 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer> <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"> <button class="modal-close" type="button" aria-label="关闭">
+×
+</button> <div class="modal-box" id="modal-body"></div> </div> <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script> <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_1_lang.BFNXls85.js"></script> <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>

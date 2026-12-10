@@ -1,0 +1,186 @@
+---
+/**
+ * 笔记详情 —— 每篇一个真实静态路径 /blog/<id>
+ * 正文由 Markdown 编译，Shiki 高亮，TOC 由 Astro 的 headings 生成。
+ */
+import Base from "../../layouts/Base.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import { getCollection, render } from "astro:content";
+import works from "../../data/works.json";
+import site from "../../data/site.json";
+import { url, fmtDate } from "../../lib/url";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((p) => ({ params: { id: p.id }, props: { post: p } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const all = (await getCollection("posts")).sort((a, b) =>
+  a.data.date < b.data.date ? 1 : -1
+);
+const idx = all.findIndex((p) => p.id === post.id);
+const newer = idx > 0 ? all[idx - 1] : null;
+const older = idx < all.length - 1 ? all[idx + 1] : null;
+
+// 阅读时长：按正文字数估算
+const chars = (post.body || "").replace(/```[\s\S]*?```/g, "").length;
+const mins = Math.max(1, Math.round(chars / 350));
+
+// 相关作品：笔记 frontmatter 的 works 字段
+const related = (post.data.works || [])
+  .map((id) => works.find((w) => w.id === id))
+  .filter(Boolean);
+
+const toc = headings.filter((h) => h.depth === 2);
+
+// 分享卡用正文第一张图，没有就退回站点默认
+const firstImg = (post.body || "").match(/!\[[^\]]*\]\(([^)]+\.(?:jpg|webp|png))\)/);
+const ogImage = firstImg ? firstImg[1] : "/assets/works/m1.jpg";
+---
+
+<Base
+  title={`${post.data.title} · ${site.name}`}
+  description={post.data.excerpt}
+  active="blog"
+  ogImage={ogImage}
+  modal={related.length > 0}
+>
+  <section class="block">
+    <div class="wrap">
+      <div class="post-layout">
+        <article class="prose" id="post">
+          <div class="post-meta-bar">
+            <span>{fmtDate(post.data.date)}</span>
+            <span class="tag" style="margin-left:0">{post.data.category}</span>
+            <span>约 {mins} 分钟读完</span>
+          </div>
+          <h1>{post.data.title}</h1>
+          <Content />
+
+          {
+            related.length > 0 && (
+              <div class="related-works">
+                <div class="related-label">相关作品</div>
+                <div class="grid grid-tight">
+                  {related.map((w, i) => (
+                    <WorkCard work={w!} index={i} />
+                  ))}
+                </div>
+              </div>
+            )
+          }
+
+          <nav class="post-nav">
+            {
+              newer ? (
+                <a href={url(`/blog/${newer.id}`)}>
+                  <span>上一篇 · 较新</span>
+                  {newer.data.title}
+                </a>
+              ) : (
+                <span />
+              )
+            }
+            {
+              older ? (
+                <a class="r" href={url(`/blog/${older.id}`)}>
+                  <span>下一篇 · 较旧</span>
+                  {older.data.title}
+                </a>
+              ) : (
+                <span />
+              )
+            }
+          </nav>
+        </article>
+
+        {
+          toc.length > 0 && (
+            <aside class="toc" id="toc" aria-label="本文目录">
+              <div class="toc-title">本文目录</div>
+              {toc.map((h) => (
+                <a href={`#${h.slug}`} data-h={h.slug}>
+                  {h.text}
+                </a>
+              ))}
+            </aside>
+          )
+        }
+      </div>
+
+      <div style="margin-top:var(--sp-12)">
+        <a class="btn btn-ghost" href={url("/blog")}>← 返回笔记列表</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  /**
+   * 笔记页交互：代码块复制、目录高亮、图片点击看原图。
+   * 正文由服务端渲染，这里只挂行为。
+   */
+  const prose = document.getElementById("post");
+  if (prose) {
+    // Shiki 输出的 <pre> 外面包一层，放复制按钮
+    prose.querySelectorAll("pre").forEach((pre) => {
+      const code = pre.querySelector("code");
+      if (!code) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-code";
+      btn.textContent = "复制";
+      btn.addEventListener("click", async () => {
+        const text = code.textContent || "";
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          ta.remove();
+        }
+        btn.textContent = ok ? "已复制" : "失败";
+        btn.classList.toggle("done", ok);
+        setTimeout(() => {
+          btn.textContent = "复制";
+          btn.classList.remove("done");
+        }, 1800);
+      });
+      pre.appendChild(btn);
+    });
+
+    // 目录当前节高亮
+    const toc = document.getElementById("toc");
+    if (toc) {
+      const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>("a[data-h]"));
+      const heads = links
+        .map((a) => document.getElementById(a.dataset.h!))
+        .filter(Boolean) as HTMLElement[];
+      if (heads.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                links.forEach((a) =>
+                  a.classList.toggle("active", a.dataset.h === en.target.id)
+                );
+              }
+            });
+          },
+          { rootMargin: "-90px 0px -70% 0px", threshold: 0 }
+        );
+        heads.forEach((h) => io.observe(h));
+      }
+    }
+  }
+</script>

@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>三个小项目的完整过程：口罩闸机、驾车警报器、共生装置 · 创客智造</title><meta name="description" content="把三个体量不大但过程留得最全的项目放在一起：口罩检测闸机的建模到装配、驾车违规警报器的五类阈值与语音播报链路、共生交互装置的双板分工与舒适度加权公式。附全部过程图与设计图。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/m-small.html"><meta property="og:type" content="website"><meta property="og:title" content="三个小项目的完整过程：口罩闸机、驾车警报器、共生装置 · 创客智造"><meta property="og:description" content="把三个体量不大但过程留得最全的项目放在一起：口罩检测闸机的建模到装配、驾车违规警报器的五类阈值与语音播报链路、共生交互装置的双板分工与舒适度加权公式。附全部过程图与设计图。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/posts/mask-a.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/m-small.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Wed Oct 20 2021 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">硬件</span> <span>约 6 分钟读完</span> </div> <h1>三个小项目的完整过程：口罩闸机、驾车警报器、共生装置</h1> <p>这三个项目单独立传都嫌短，但过程资料留得比大项目还全——建模图、流程图、装配照、源码都在。放在一起看，正好能对比三种不同的复杂度来源。</p>
+<h2 id="一戴口罩检测通行装置2020-06">一、戴口罩检测通行装置（2020-06）</h2>
+<p>需求最直接的一个：摄像头判断有没有戴口罩，戴了才放行。判定条件只有一个布尔值，所以从想到做完成度很快。</p>
+<p><img src="/vram-studio/assets/posts/mask-a.jpg" alt="装置实物"></p>
+<p><img src="/vram-studio/assets/posts/mask-b.jpg" alt="另一角度实物"></p>
+<p><img src="/vram-studio/assets/posts/mask-d.jpg" alt="检测状态实拍"></p>
+<p>结构先建模再打印，装配时按实物反复修孔位——这是 3D 打印件的常态，第一版几乎不可能一次装到位。</p>
+<p><img src="/vram-studio/assets/posts/mask-cad.jpg" alt="外壳与闸门支架建模"></p>
+<p><img src="/vram-studio/assets/posts/mask-build.jpg" alt="装配完成状态"></p>
+<p><img src="/vram-studio/assets/posts/mask-flow.jpg" alt="判定流程图"></p>
+<p>站在门口拍几十张就能测出误判率，验证成本极低。<strong>这类项目的难度不在技术，在愿不愿意真的站到门口去测。</strong></p>
+<h2 id="二驾车违规行为警报器2019-09">二、驾车违规行为警报器（2019-09）</h2>
+<p>同样是视觉判定，复杂度立刻上了一个量级：要同时判五类违规，每类还得单独设阈值。</p>
+<p><img src="/vram-studio/assets/posts/drive-struct-b.jpg" alt="基本结构图示"></p>
+<p>链路是：picamera 定时拍照 → 上传云端人体分析接口 → 拿到每类违规概率 → 逐项比对阈值 → 拼警告语 → 语音合成写 mp3 → mplayer 播放 → 休眠 30 秒。</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E6EDF3">camera.resolution </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> (</span><span style="color:#79C0FF">1080</span><span style="color:#E6EDF3">, </span><span style="color:#79C0FF">720</span><span style="color:#E6EDF3">)</span></span>
+<span class="line"><span style="color:#E6EDF3">camera.framerate </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 32</span></span>
+<span class="line"><span style="color:#E6EDF3">camera.rotation </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 180</span></span>
+<span class="line"><span style="color:#E6EDF3">camera.iso </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 250</span></span>
+<span class="line"><span style="color:#E6EDF3">camera.shutter_speed </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 10000</span></span>
+<span class="line"><span style="color:#8B949E"># 五类违规各自比对阈值后拼接警告语</span></span>
+<span class="line"><span style="color:#8B949E"># 语音合成 → mp3 → mplayer → sleep(30)</span></span></code></pre>
+<p>五类分别是：打电话、双手离方向盘、未正视前方、未系安全带、抽烟。<strong>阈值必须分开调</strong>，因为误报代价不对等——「打电话」误报一次无所谓，「双手离盘」反复误报会让人烦到直接关掉设备。</p>
+<p><img src="/vram-studio/assets/posts/drive-a.jpg" alt="材料照片一"></p>
+<p><img src="/vram-studio/assets/posts/drive-b.jpg" alt="材料照片二"></p>
+<p>留存的改进方向写了两条：提高准确率减少误报；把持续违规的照片传云端，多项长时间违规就直接报警。当时外观还在设计中，所以留存图片其实是材料照而非成品照，参赛信息表的奖项栏也是空的。</p>
+<p>另外源码里的云端 API 密钥是明文硬编码的——<strong>这是反面教材</strong>，展示版本已全部脱敏，原密钥应当作废。</p>
+<h2 id="三共生交互装置2021-10">三、共生交互装置（2021-10）</h2>
+<p>一件会「表达情绪」的喇叭形装置。它的复杂度来源和前两个都不同：不是判定逻辑难，而是<strong>多传感器融合与实时性冲突</strong>。</p>
+<p><img src="/vram-studio/assets/posts/symbio-logic.jpg" alt="程序逻辑图"></p>
+<p>舒适度是加权算出来的，不是单一指标：</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#E6EDF3">x </span><span style="color:#FF7B72">=</span><span style="color:#E6EDF3"> pmz </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 0.3</span><span style="color:#FF7B72"> +</span><span style="color:#E6EDF3"> tem </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 0.3</span><span style="color:#FF7B72"> +</span><span style="color:#E6EDF3"> hum </span><span style="color:#FF7B72">*</span><span style="color:#79C0FF"> 0.4</span></span>
+<span class="line"><span style="color:#8B949E">// 温度舒适区 19–24℃，湿度 30–80%</span></span>
+<span class="line"><span style="color:#8B949E">// 每偏离一个单位扣 20 分</span></span>
+<span class="line"><span style="color:#8B949E">// x >= 65 判为环境良好</span></span></code></pre>
+<p>湿度权重给到 0.4，是因为体感上闷比热更难忍。</p>
+<p>关键在于<strong>双板分工</strong>。感知板用 <code>pulseIn</code> 读 PM2.5 的低电平占空比——这是最省事的接法，但它会阻塞。如果灯光呼吸和电机也挂在同一块板上，读一次 PM2.5 就会让灯卡一下。所以拆成两块：</p>
+<ul>
+<li><strong>感知板</strong>：DS1307 时钟 + DHT22 + PM2.5，算出舒适度，用三个引脚输出数字信号（12 有人 / 11 十八点后 / 10 环境差）</li>
+<li><strong>灯光板</strong>：NeoPixel 60 灯珠 + SCoop 协程，同时跑呼吸灯和电机两个任务</li>
+</ul>
+<p>有人且环境差 → 红色呼吸（亮度 0↔50，步进 40ms）；否则冷白 (185,205,246) 呼吸。电机 PWM 从 130 降到 100 后运行 40 秒。</p>
+<p><img src="/vram-studio/assets/posts/symbio-bottom.jpg" alt="装置底部结构"></p>
+<figure class="post-img post-video"><video src="/vram-studio/assets/works/m6-demo.mp4" controls playsinline preload="metadata"></video><figcaption>共生装置演示视频（33 秒）</figcaption></figure>
+<p>SCoop 让两个任务在一块板上并行，比手写 millis 状态机可读性好得多。<strong>凡是用了阻塞式读取的传感器，就该考虑把执行机构分出去。</strong></p>
+<h3 id="同一条经验在物联网小车上又用了一次">同一条经验在物联网小车上又用了一次</h3>
+<p>2023 年做的远程消杀灌溉车也是双板：ESP32 管联网与指令解析，Nano 挂在四路电机板上专职跑电机时序。原因一样——电机时序里有大量 <code>digitalWrite</code> 和延时，跟 WiFi 心跳挤在一个 loop 里会互相拖累。</p>
+<p><img src="/vram-studio/assets/posts/iot-motor.jpg" alt="四路电机板程序"></p>
+<p>Nano 那边光自定义函数就写了 11 个、<code>digitalWrite</code> 出现 96 次。让它专心干活最省心。这已经成了我做多任务硬件的默认做法：<strong>先按「会不会互相阻塞」划分板子，再按功能划分模块。</strong></p>
+<h2 id="三种复杂度三种应对">三种复杂度，三种应对</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>复杂度来源</th>
+<th>应对方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>口罩闸机</td>
+<td>几乎没有，单一布尔判定</td>
+<td>快速做完，重点放在实测</td>
+</tr>
+<tr>
+<td>驾车警报器</td>
+<td>多分类 + 误报代价不对等</td>
+<td>逐项独立阈值</td>
+</tr>
+<tr>
+<td>共生装置</td>
+<td>阻塞读取与实时性冲突</td>
+<td>双板分工 + 协程</td>
+</tr>
+</tbody>
+</table>
+<p>回头看，这三个项目教会我的东西比它们的技术含量多：<strong>先搞清楚难度到底在哪一层</strong>，再决定把时间花在哪。口罩闸机不需要架构设计，驾车警报器不需要复杂结构，共生装置不需要高精度算法——每个都只有一处真正需要用力。</p> <div class="related-works"> <div class="related-label">相关作品</div> <div class="grid grid-tight"> <article class="card" data-id="m3" data-reveal style="--i:0" tabindex="0" role="button" aria-haspopup="dialog" aria-label="查看作品详情：戴口罩检测通行装置"> <div class="card-thumb" style="--thumb-ratio:900 / 675"> <img src="/vram-studio/assets/works/m3.jpg" alt="戴口罩检测通行装置" loading="lazy" decoding="async"> <span class="badge maker">装置</span> <div class="card-veil" aria-hidden="true"> <span class="card-year">2020</span> <span class="card-model">视觉识别 + 舵机闸机</span> </div> </div> <div class="card-body"> <h3>戴口罩检测通行装置</h3> <span class="card-more" aria-hidden="true">详情 →</span> </div> </article><article class="card" data-id="m4" data-reveal style="--i:1" tabindex="0" role="button" aria-haspopup="dialog" aria-label="查看作品详情：驾车违规行为警报器"> <div class="card-thumb" style="--thumb-ratio:1000 / 750"> <img src="/vram-studio/assets/works/m4.jpg" alt="驾车违规行为警报器" loading="lazy" decoding="async"> <span class="badge maker">装置</span> <div class="card-veil" aria-hidden="true"> <span class="card-year">2019</span> <span class="card-model">树莓派 + 百度人体分析 API</span> </div> </div> <div class="card-body"> <h3>驾车违规行为警报器</h3> <span class="card-more" aria-hidden="true">详情 →</span> </div> </article><article class="card" data-id="m5" data-reveal style="--i:2" tabindex="0" role="button" aria-haspopup="dialog" aria-label="查看作品详情：远程消杀灌溉物联网小车"> <div class="card-thumb" style="--thumb-ratio:1100 / 717"> <img src="/vram-studio/assets/works/m5.jpg" alt="远程消杀灌溉物联网小车" loading="lazy" decoding="async"> <span class="badge maker">装置</span> <div class="card-veil" aria-hidden="true"> <span class="card-year">2023</span> <span class="card-model">ESP32 + Blynk + 离线语音双控</span> </div> </div> <div class="card-body"> <h3>远程消杀灌溉物联网小车</h3> <span class="card-more" aria-hidden="true">详情 →</span> </div> </article><article class="card" data-id="m6" data-reveal style="--i:3" tabindex="0" role="button" aria-haspopup="dialog" aria-label="查看作品详情：共生交互装置"> <div class="card-thumb" style="--thumb-ratio:450 / 900"> <img src="/vram-studio/assets/works/m6.jpg" alt="共生交互装置" loading="lazy" decoding="async"> <span class="badge maker">装置</span> <div class="card-veil" aria-hidden="true"> <span class="card-year">2021</span> <span class="card-model">双 Arduino + 环境舒适度加权</span> </div> </div> <div class="card-body"> <h3>共生交互装置</h3> <span class="card-more" aria-hidden="true">详情 →</span> </div> </article> </div> </div> <nav class="post-nav"> <a href="/vram-studio/blog/p7"> <span>上一篇 · 较新</span> 显卡与内存涨到什么时候：拆开这轮涨价的成本与情绪 </a> <a class="r" href="/vram-studio/blog/m-window"> <span>下一篇 · 较旧</span> 喊一句就收衣服：智能窗台的三种传动方案与一次语音误识别翻车 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#一戴口罩检测通行装置2020-06" data-h="一戴口罩检测通行装置2020-06"> 一、戴口罩检测通行装置（2020-06） </a><a href="#二驾车违规行为警报器2019-09" data-h="二驾车违规行为警报器2019-09"> 二、驾车违规行为警报器（2019-09） </a><a href="#三共生交互装置2021-10" data-h="三共生交互装置2021-10"> 三、共生交互装置（2021-10） </a><a href="#三种复杂度三种应对" data-h="三种复杂度三种应对"> 三种复杂度，三种应对 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer> <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"> <button class="modal-close" type="button" aria-label="关闭">
+×
+</button> <div class="modal-box" id="modal-body"></div> </div> <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script> <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_1_lang.BFNXls85.js"></script> <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>

@@ -1,0 +1,90 @@
+---
+/**
+ * 笔记列表 —— 17 篇，按分类筛选
+ */
+import Base from "../../layouts/Base.astro";
+import site from "../../data/site.json";
+import { getCollection } from "astro:content";
+import { url, fmtDate } from "../../lib/url";
+
+const posts = (await getCollection("posts")).sort((a, b) =>
+  a.data.date < b.data.date ? 1 : -1
+);
+
+const categories = [...new Set(posts.map((p) => p.data.category))];
+---
+
+<Base
+  title={`笔记 · ${site.name}`}
+  description="创客硬件与本地 AI 出片的实战记录：无障碍装置、医疗康复、边缘视觉、教学沉淀、ComfyUI 工作流与踩坑手记。"
+  active="blog"
+>
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head" data-reveal>
+        <h2>折腾笔记</h2>
+        <span class="count" id="count">{posts.length} 篇</span>
+      </div>
+
+      <div class="filters" role="group" aria-label="按分类筛选">
+        <button class="chip active" data-c="all" type="button" aria-pressed="true">全部</button>
+        {
+          categories.map((c) => (
+            <button class="chip" data-c={c} type="button" aria-pressed="false">
+              {c}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="post-list" id="posts">
+        {
+          posts.map((p) => (
+            <a
+              class="post-item"
+              href={url(`/blog/${p.id}`)}
+              data-c={p.data.category}
+              data-reveal
+            >
+              <span class="post-date">{fmtDate(p.data.date)}</span>
+              <span class="post-main">
+                <span class="post-title">{p.data.title}</span>
+                <span class="tag">{p.data.category}</span>
+                <div class="post-excerpt">{p.data.excerpt}</div>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <div class="empty" id="empty" hidden>这个分类下还没有文章</div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const list = document.getElementById("posts");
+  const count = document.getElementById("count");
+  const empty = document.getElementById("empty");
+  const chips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".filters .chip")
+  );
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const key = chip.dataset.c!;
+      let shown = 0;
+      for (const item of Array.from(list!.children) as HTMLElement[]) {
+        const match = key === "all" || item.dataset.c === key;
+        item.hidden = !match;
+        if (match) shown++;
+      }
+      if (count) count.textContent = `${shown} 篇`;
+      if (empty) empty.hidden = shown > 0;
+    });
+  });
+</script>

@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>把障碍做成盲文：40 颗电磁铁的视障触觉导航装置 · 创客智造</title><meta name="description" content="采访了 20 位盲人、回收 48 份问卷之后，我决定不做「会说话的导盲杖」，而是把前方障碍的高低差翻译成指尖能摸的凸点阵列。TOF 相机 + 40 颗自保持电磁铁，四档高度阈值，差分刷新省电。落地障碍识别 90%、高处 100%，但综合场景掉到 80%——误报全部来自 TOF 分辨率不足，而我选择不修它。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/m-blind.html"><meta property="og:type" content="website"><meta property="og:title" content="把障碍做成盲文：40 颗电磁铁的视障触觉导航装置 · 创客智造"><meta property="og:description" content="采访了 20 位盲人、回收 48 份问卷之后，我决定不做「会说话的导盲杖」，而是把前方障碍的高低差翻译成指尖能摸的凸点阵列。TOF 相机 + 40 颗自保持电磁铁，四档高度阈值，差分刷新省电。落地障碍识别 90%、高处 100%，但综合场景掉到 80%——误报全部来自 TOF 分辨率不足，而我选择不修它。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/posts/blind-device-b.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/m-blind.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Wed Jan 17 2024 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">无障碍</span> <span>约 11 分钟读完</span> </div> <h1>把障碍做成盲文：40 颗电磁铁的视障触觉导航装置</h1> <p>这个项目的起点不是技术，是一句话。前期线下采访 20 位盲人时，反复出现的抱怨是：语音播报太吵、太慢、在嘈杂路口根本听不清，而且「知道前面有东西」和「知道那东西多高、能不能跨过去」完全是两件事。导盲杖能敲到地面，但敲不到齐腰高的横杆。</p>
+<p>于是想法转向触觉：<strong>既然盲人靠指尖读点阵认字，为什么不能靠指尖读点阵认路。</strong></p>
+<p><img src="/vram-studio/assets/posts/blind-device-b.jpg" alt="装置总体外观"></p>
+<h2 id="先把需求量化再动手">先把需求量化，再动手</h2>
+<p>线下采访 20 位盲人，线上发放 50 份问卷、回收 48 份有效。结果比预想的更集中：</p>
+<table>
+<thead>
+<tr>
+<th>调查结论</th>
+<th>占比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>认为现有导盲工具不足</td>
+<td>95%</td>
+</tr>
+<tr>
+<td>对触觉导航概念感兴趣</td>
+<td>87%</td>
+</tr>
+<tr>
+<td>强调「高低差异感知」重要</td>
+<td>80%</td>
+</tr>
+</tbody>
+</table>
+<p>80% 这个数字直接决定了后面的技术路线——高度信息不是加分项，是主功能。另外定了一条硬约束：<strong>整机重量 ≤ 400 克</strong>。挂在身上超过这个数，用户宁愿不用。</p>
+<p><img src="/vram-studio/assets/posts/blind-sketch.jpg" alt="早期设计草图"></p>
+<h2 id="两个方案我选了功能更弱的那个">两个方案，我选了功能更弱的那个</h2>
+<p>摆在面前的两条路，各自的优劣非常清楚：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>A：激光雷达 + 舵机</th>
+<th>B：TOF 相机 + 电磁铁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>感知范围</td>
+<td>360° 全向</td>
+<td>仅前方，但深度详尽</td>
+</tr>
+<tr>
+<td>高度表达</td>
+<td>连续升降，任意高度</td>
+<td>只有吸附 / 释放两态</td>
+</tr>
+<tr>
+<td>体积重量</td>
+<td>大，压不进 400g</td>
+<td>小，可控</td>
+</tr>
+<tr>
+<td>功耗</td>
+<td>舵机持续保持力矩，耗电</td>
+<td>自保持磁铁顶起后不耗电</td>
+</tr>
+</tbody>
+</table>
+<p>A 看起来更强，但 400 克这条线过不去，而且舵机堵转保持位置会一直吃电。B 的表达只有「凸起 / 平齐」两种状态，可我把高度离散成四档之后发现——<strong>导航需要的其实不是精确高度，是「能不能过」的分档判断</strong>。台阶、膝盖高、齐腰、过头，四档够用了。</p>
+<p>选 B。这是一次主动的功能降级，换来的是可穿戴性。</p>
+<h2 id="从-64-格砍到-40-格">从 64 格砍到 40 格</h2>
+<p>最初面板是 8×8 = 64 个方块，规整好写代码。但实际手掌抚过的范围是个扇形——正前方需要高分辨率，两侧只需要知道「有没有」。于是改成异形排布，<strong>40 颗磁铁分 6 排</strong>，中间密两边疏。</p>
+<p><img src="/vram-studio/assets/posts/blind-cad-a.jpg" alt="面板与结构件建模"></p>
+<p><img src="/vram-studio/assets/posts/blind-cad-b.jpg" alt="支架与装配关系建模"></p>
+<p><img src="/vram-studio/assets/posts/blind-cad-c.jpg" alt="SolidWorks 建模仿真"></p>
+<p>结构件用 3mm 亚克力激光切割做面板和侧板，支架用 PETG 打印（比 PLA 韧，反复拆装不容易崩），热熔胶固定。磁铁粘在顶板背面，通电吸合时把顶板上的凸点顶起来。</p>
+<p><img src="/vram-studio/assets/posts/blind-assembly.jpg" alt="40 颗磁铁粘接顶板"></p>
+<p><img src="/vram-studio/assets/posts/blind-magnet.jpg" alt="磁铁阵列排布"></p>
+<p><img src="/vram-studio/assets/posts/blind-magnet-test.jpg" alt="单颗磁铁吸合测试"></p>
+<p>物料清单如下，这块是整个项目的成本大头：</p>
+<table>
+<thead>
+<tr>
+<th>物料</th>
+<th>数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D 打印结构件</td>
+<td>16</td>
+</tr>
+<tr>
+<td>亚克力板件</td>
+<td>10</td>
+</tr>
+<tr>
+<td>自保持电磁铁</td>
+<td>40</td>
+</tr>
+<tr>
+<td>PCF8575 IO 扩展</td>
+<td>4</td>
+</tr>
+<tr>
+<td>ESP32 主控</td>
+<td>1</td>
+</tr>
+<tr>
+<td>TOF 相机</td>
+<td>1</td>
+</tr>
+<tr>
+<td>8 路电机驱动板</td>
+<td>5</td>
+</tr>
+<tr>
+<td>电机驱动单元</td>
+<td>20</td>
+</tr>
+<tr>
+<td>杜邦线</td>
+<td>若干</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/vram-studio/assets/posts/blind-arch.jpg" alt="硬件架构图"></p>
+<p><img src="/vram-studio/assets/posts/blind-side.jpg" alt="侧板与 TOF 安装面"></p>
+<p><img src="/vram-studio/assets/posts/blind-board.jpg" alt="TOF、主控与驱动板装配"></p>
+<h2 id="固件里真正值得说的三件事">固件里真正值得说的三件事</h2>
+<h3 id="一四档距离阈值">一、四档距离阈值</h3>
+<p>TOF 拿到的是一张深度图，代码里存成 <code>long tofdist[8][8]</code>。每一列取最近障碍距离，落到四个阈值区间决定顶起几颗：</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#E6EDF3">distlimit1 </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 1500</span><span style="color:#8B949E">   // mm</span></span>
+<span class="line"><span style="color:#E6EDF3">distlimit2 </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 1200</span></span>
+<span class="line"><span style="color:#E6EDF3">distlimit3 </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 800</span></span>
+<span class="line"><span style="color:#E6EDF3">distlimit4 </span><span style="color:#FF7B72">=</span><span style="color:#79C0FF"> 400</span></span></code></pre>
+<p>距离越近顶得越高，指尖摸到的凸起层数就越多。无效值要剔掉——读数 0 和 1021 都是异常帧，直接丢弃不参与计算，否则面板会乱跳。</p>
+<p>串口收的是 <strong>520 字节</strong>定长帧，从偏移 4 开始每 4 字节取 2 字节小端、除以 10 得到毫米值。这种解析方式很脆，帧头一错位整张图就废了，所以长度校验必须严格。</p>
+<p><img src="/vram-studio/assets/posts/blind-code-a.jpg" alt="程序编写过程"></p>
+<p><img src="/vram-studio/assets/posts/blind-code-b.jpg" alt="引脚定义与状态矩阵"></p>
+<h3 id="二差分刷新只动变化的磁铁">二、差分刷新，只动变化的磁铁</h3>
+<p>这是省电的关键。<code>magstatus[8][4]</code> 存当前状态，<code>last_magstatus[8][4]</code> 存上一帧，<code>process_mag()</code> 比对两者，<strong>只驱动状态发生变化的那些磁铁</strong>。人站着不动时，几乎没有任何电流。</p>
+<p>主循环干净得只有四行：</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="cpp"><code><span class="line"><span style="color:#FF7B72">void</span><span style="color:#D2A8FF"> loop</span><span style="color:#E6EDF3">() {</span></span>
+<span class="line"><span style="color:#D2A8FF">  read_tof</span><span style="color:#E6EDF3">();</span><span style="color:#8B949E">        // 收 520 字节帧，填 tofdist</span></span>
+<span class="line"><span style="color:#D2A8FF">  cal_tof_dist</span><span style="color:#E6EDF3">();</span><span style="color:#8B949E">    // 按列取最近距离，落四档阈值</span></span>
+<span class="line"><span style="color:#D2A8FF">  cal_mag_status</span><span style="color:#E6EDF3">();</span><span style="color:#8B949E">  // 算出目标状态矩阵</span></span>
+<span class="line"><span style="color:#D2A8FF">  process_mag</span><span style="color:#E6EDF3">();</span><span style="color:#8B949E">     // 差分驱动</span></span>
+<span class="line"><span style="color:#E6EDF3">}</span></span></code></pre>
+<h3 id="三脉冲驱动而非持续通电">三、脉冲驱动而非持续通电</h3>
+<p>自保持电磁铁的特性是「给一个脉冲就改变状态并保持」，所以 <code>setMagup</code> / <code>setMagdown</code> 都是拉高、<code>delay(500)</code>、再拉低。40 颗同时吸合的瞬时电流很大，因此分 4 批执行，每批之间 <code>delay(150)</code> 后调 <code>setMagpinstop()</code> 全部拉低。</p>
+<p>代价是刷新有延迟——分批加脉冲，一次完整刷新接近一秒。对步行速度来说勉强够用，但这是这套方案最明显的性能天花板。</p>
+<p><img src="/vram-studio/assets/posts/blind-flow.jpg" alt="逻辑流程图"></p>
+<p><img src="/vram-studio/assets/posts/blind-tof-ui.jpg" alt="上位机调试界面"></p>
+<h2 id="实测好看的两组和难看的那组">实测：好看的两组和难看的那组</h2>
+<p>先测 TOF 本身在各种障碍布局下的表现：</p>
+<table>
+<thead>
+<tr>
+<th>测试场景</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单障碍位于下方</td>
+<td>好</td>
+</tr>
+<tr>
+<td>单障碍位于左方</td>
+<td>好</td>
+</tr>
+<tr>
+<td>单障碍位于正中</td>
+<td>好</td>
+</tr>
+<tr>
+<td>2 障碍分布两侧</td>
+<td>好</td>
+</tr>
+<tr>
+<td>3 障碍分布两侧</td>
+<td>一般</td>
+</tr>
+</tbody>
+</table>
+<p>再测电磁铁面板的实际表达准确率，每种场景重复 10 次：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>正确次数</th>
+<th>准确率</th>
+<th>主要问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>落地障碍</td>
+<td>9 / 10</td>
+<td>90%</td>
+<td>无障碍处误报</td>
+</tr>
+<tr>
+<td>1m 高处障碍</td>
+<td>10 / 10</td>
+<td>100%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>综合场景</td>
+<td>8 / 10</td>
+<td>80%</td>
+<td>误报</td>
+</tr>
+</tbody>
+</table>
+<p><strong>综合场景 80% 是这个项目最诚实的数字。</strong> 我没有把它藏起来，因为误报的原因非常明确：TOF 原始分辨率只有 8×8，地面纹理噪点会被当成矮障碍，于是本该平齐的地方顶起了凸点。</p>
+<p><img src="/vram-studio/assets/posts/blind-test-a.jpg" alt="实物测试记录"></p>
+<p><img src="/vram-studio/assets/posts/blind-test-b.jpg" alt="多障碍场景测试"></p>
+<h2 id="为什么我决定不修这个误报">为什么我决定不修这个误报</h2>
+<p>直觉做法是加滤波：多帧平均、置信度门限、地面平面拟合。我都想过，最后都没做，理由是——<strong>人是在往前走的</strong>。</p>
+<p>误报的本质是把远处地面噪点当障碍，而使用者前进两步之后，那片区域的深度读数就变了，误报自然消失。加滤波会引入额外延迟，而延迟对触觉导航是致命的：手摸到凸起时人已经走到障碍跟前了。</p>
+<p>宁可让它偶尔多凸一下，也不能让它慢半拍。这个取舍我至今认为是对的，但也承认它取决于「使用者持续移动」这个前提——如果站着不动细看面板，误报就会一直在。</p>
+<h2 id="一处必须说明的文档与代码不一致">一处必须说明的文档与代码不一致</h2>
+<p>研究报告里写的硬件方案是 <strong>ESP32 + 4 片 PCF8575 IO 扩展</strong>（40 路磁铁需要扩展 IO，逻辑上完全成立）。但留存下来的固件 <code>sketch_apr23a.ino</code> 里：</p>
+<ul>
+<li>只 <code>#include &#x3C;Arduino.h></code>，<strong>没有任何 PCF8575 库</strong></li>
+<li>定义了 32 组引脚对，从 <code>mag11[]={9,8}</code> 一直到 <code>mag34[]={69,68}</code></li>
+<li>引脚编号到 69，这只能是 Mega 类板卡直连</li>
+</ul>
+<p>也就是说报告描述的和这份代码跑的<strong>不是同一版硬件</strong>。可能是先做了 Mega 直连验证版、后来才改 ESP32 扩展方案，但改版固件没留存。我在这里按代码事实记录，不把报告里的方案当成已实现的事实——这类出入在自己翻旧项目时特别容易糊过去，值得单独写一段。</p>
+<h2 id="回头看">回头看</h2>
+<p>如果重做，我会先解决刷新延迟而不是准确率。分批脉冲带来的近一秒延迟，比 20% 误报更影响可用性。另外 8×8 的 TOF 实在太粗，换更高分辨率的深度源、再自己做降采样，会比直接用低分辨率传感器留有更多余地。</p>
+<blockquote>
+<p>参考方向：腾浩等《导盲杖研究现状》(2023)、程瑞琦（浙江大学，2021）等 6 篇文献。</p>
+</blockquote> <div class="related-works"> <div class="related-label">相关作品</div> <div class="grid grid-tight"> <article class="card" data-id="m1" data-reveal style="--i:0" tabindex="0" role="button" aria-haspopup="dialog" aria-label="查看作品详情：视障触觉导航装置"> <div class="card-thumb" style="--thumb-ratio:570 / 427"> <img src="/vram-studio/assets/works/m1.jpg" alt="视障触觉导航装置" loading="lazy" decoding="async"> <span class="badge maker">装置</span> <div class="card-veil" aria-hidden="true"> <span class="card-year">2024</span> <span class="card-model">TOF 相机 + 40 路自保持电磁铁</span> </div> </div> <div class="card-body"> <h3>视障触觉导航装置</h3> <span class="card-more" aria-hidden="true">详情 →</span> </div> </article> </div> </div> <nav class="post-nav"> <a href="/vram-studio/blog/m-window"> <span>上一篇 · 较新</span> 喊一句就收衣服：智能窗台的三种传动方案与一次语音误识别翻车 </a> <a class="r" href="/vram-studio/blog/p6"> <span>下一篇 · 较旧</span> 我把智能体接进 Home Assistant，让小爱同学替我报信 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#先把需求量化再动手" data-h="先把需求量化再动手"> 先把需求量化，再动手 </a><a href="#两个方案我选了功能更弱的那个" data-h="两个方案我选了功能更弱的那个"> 两个方案，我选了功能更弱的那个 </a><a href="#从-64-格砍到-40-格" data-h="从-64-格砍到-40-格"> 从 64 格砍到 40 格 </a><a href="#固件里真正值得说的三件事" data-h="固件里真正值得说的三件事"> 固件里真正值得说的三件事 </a><a href="#实测好看的两组和难看的那组" data-h="实测好看的两组和难看的那组"> 实测：好看的两组和难看的那组 </a><a href="#为什么我决定不修这个误报" data-h="为什么我决定不修这个误报"> 为什么我决定不修这个误报 </a><a href="#一处必须说明的文档与代码不一致" data-h="一处必须说明的文档与代码不一致"> 一处必须说明的文档与代码不一致 </a><a href="#回头看" data-h="回头看"> 回头看 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer> <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"> <button class="modal-close" type="button" aria-label="关闭">
+×
+</button> <div class="modal-box" id="modal-body"></div> </div> <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script> <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_1_lang.BFNXls85.js"></script> <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>

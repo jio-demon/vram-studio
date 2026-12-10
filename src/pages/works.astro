@@ -1,0 +1,99 @@
+---
+/**
+ * 作品画廊 —— 全部 19 件，按日期倒序，可按类型筛选
+ */
+import Base from "../layouts/Base.astro";
+import WorkCard from "../components/WorkCard.astro";
+import works from "../data/works.json";
+import site from "../data/site.json";
+
+const maker = works.filter((w) => w.kind === "maker");
+const aiImage = works.filter((w) => w.kind !== "maker" && w.type === "image");
+const aiVideo = works.filter((w) => w.kind !== "maker" && w.type === "video");
+
+const FILTERS = [
+  { key: "all", label: "全部", count: works.length, unit: "件" },
+  { key: "maker", label: "创客装置", count: maker.length, unit: "件装置" },
+  { key: "image", label: "AI 图像", count: aiImage.length, unit: "件图像" },
+  { key: "video", label: "AI 视频", count: aiVideo.length, unit: "件视频" },
+];
+---
+
+<Base
+  title={`作品 · ${site.name}`}
+  description="创客硬件装置与 AI 生成图像视频，附器件工艺、实测数据、设计思路与完整提示词。"
+  active="works"
+  modal
+>
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head" data-reveal>
+        <h2>全部作品</h2>
+        <span class="count" id="count">{works.length} 件</span>
+      </div>
+
+      <div class="filters" role="group" aria-label="按类型筛选">
+        {
+          FILTERS.map((f, i) => (
+            <button
+              class={`chip${i === 0 ? " active" : ""}`}
+              data-f={f.key}
+              data-unit={f.unit}
+              type="button"
+              aria-pressed={i === 0 ? "true" : "false"}
+            >
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="grid" id="grid">
+        {works.map((w, i) => <WorkCard work={w} index={i} eager={i < 6} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  /**
+   * 筛选：卡片已由服务端渲染，这里只切换 hidden，
+   * 不重新生成 DOM，也就不必重新绑定弹层事件。
+   */
+  const grid = document.getElementById("grid");
+  const count = document.getElementById("count");
+  const chips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".filters .chip")
+  );
+
+  // 从卡片徽标读类型，避免把整份数据再塞进客户端
+  const kindOf = (card: HTMLElement): string => {
+    const badge = card.querySelector(".badge");
+    if (!badge) return "image";
+    if (badge.classList.contains("maker")) return "maker";
+    if (badge.classList.contains("video")) return "video";
+    return "image";
+  };
+
+  function apply(key: string, unit: string) {
+    if (!grid) return;
+    let shown = 0;
+    for (const card of Array.from(grid.children) as HTMLElement[]) {
+      const match = key === "all" || kindOf(card) === key;
+      card.hidden = !match;
+      if (match) shown++;
+    }
+    if (count) count.textContent = `${shown} ${unit}`;
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      apply(chip.dataset.f!, chip.dataset.unit!);
+    });
+  });
+</script>

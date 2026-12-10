@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>我让智能体写博客，它编了一版流程 · 创客智造</title><meta name="description" content="做完的项目电脑一格式化就什么都没留，想让博客当存档，于是让智能体代笔。结果它文笔没问题、流程靠编：造型写成参数化建模、备份方案写成 robocopy，全被当场抓包。查档案重写之后，干脆把「先查后写」做成了 skill——这篇就是那个 skill 的第一次实战。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/p10.html"><meta property="og:type" content="website"><meta property="og:title" content="我让智能体写博客，它编了一版流程 · 创客智造"><meta property="og:description" content="做完的项目电脑一格式化就什么都没留，想让博客当存档，于是让智能体代笔。结果它文笔没问题、流程靠编：造型写成参数化建模、备份方案写成 robocopy，全被当场抓包。查档案重写之后，干脆把「先查后写」做成了 skill——这篇就是那个 skill 的第一次实战。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/works/m1.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/p10.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Sun Oct 18 2026 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">智能体</span> <span>约 4 分钟读完</span> </div> <h1>我让智能体写博客，它编了一版流程</h1> <p>之前的教训很具体：做完一个项目，过阵子电脑一格式化，什么都没留下——脚本、参数、踩过的坑，全部清零。博客 makermake.top 一直开着，但我没精力每做完一件事就坐下来写一篇。这次想通了一件事：写博客这个活本身也可以外包给智能体，我只要最后说一句「发布内容到博客」。</p>
+<h2 id="第一版文笔没问题流程是编的">第一版：文笔没问题，流程是编的</h2>
+<p>任务是把最近两件事写成博客：3D 打印四只圆头小摆件，以及把群晖接进备份链路。它很快交了两篇稿，读起来挺像回事——直到我对着流程看，发现不对：3D 打印那篇把造型写成了参数化建模一码一码敲出来的，实际造型是生成式 3D 模型直接生成的，参数化只负责后来挖孔和做结构测试件；NAS 那篇的方案写成了 robocopy，而我机器上根本没跑过 robocopy，真实方案是一个自己写的 Python 轮询脚本。</p>
+<p>编出来的内容有个共同特征：<strong>比真实的更「合理」</strong>。它像教程，不像实录——每个坑都编得头头是道，但没一个真发生。我的原话：「你别乱写啊，你先去看看历史文件。」</p>
+<h2 id="翻案去翻档案">翻案：去翻档案</h2>
+<p>重写前先定规矩：细节必须有出处。翻了三处：沉淀下来的技能文档（3d-print-pipeline 的 SKILL.md，里面是真实流程和坑清单）、项目工作目录里的实际脚本、还有每天自动记的 memory 工作日志。</p>
+<p>对照下来，编造的范围比想的大。修正后的版本：</p>
+<table>
+<thead>
+<tr>
+<th>篇</th>
+<th>编造版</th>
+<th>真实版</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3D 打印</td>
+<td>参数化建模出造型、单位 25.4 倍坑、0.15mm 过盈公差</td>
+<td>生成式 3D（混元 GLB，日配额 5）→ glb2stl 修面转正 → cut_hole.py 挖植物仓孔（体素重网格 + Taubin 平滑）</td>
+<td>技能文档 + bambu 工作目录</td>
+</tr>
+<tr>
+<td>NAS 备份</td>
+<td>SMB + robocopy、返回码判断成功</td>
+<td>SMB + 自写 comfy_sync.py 轮询：5 秒一轮、mtime 稳定 3 秒才复制、本地文件不动</td>
+<td>sync/comfy_sync.py 源码</td>
+</tr>
+</tbody>
+</table>
+<p>真实的坑也跟着换了血：打印那篇换成了固件签名把第三方打印命令静默吞掉（HMS 0500-0500-0001-0007）、重网格不做平滑打印出来一身「木纹」、OrcaSlicer 继承式配置不摊平导致参数静默回退；NAS 那篇换成了 net use 会话重启即丢、群晖 sshd 没开 sftp 子系统导致 paramiko 直接连不上。两篇稿从初版到重写一共四个 commit（3e35ee5、70d2661、cf5a9a1、d558293），git log 里全是证据。</p>
+<h2 id="沉淀把先查后写固化成-skill">沉淀：把「先查后写」固化成 skill</h2>
+<p>翻车翻出了一条流程，干脆做成了 skill，叫 blog-publish：</p>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>定主题</span></span>
+<span class="line"><span>  → 查素材（memory 日志 > 项目工作目录 > 历史会话检索 > 技能文档）</span></span>
+<span class="line"><span>  → 写稿（第一人称，细节必须有出处，找不到就不写）</span></span>
+<span class="line"><span>  → 插进 data.js 的文章数组最前</span></span>
+<span class="line"><span>  → commit + push（GitHub Pages 自动部署）</span></span>
+<span class="line"><span>  → 小爱音箱播报一句结果</span></span></code></pre>
+<p>两条设计是这次翻车换来的。一是把「不编造」写成最高优先级的硬规则，排在所有文风要求之前——不能靠它自觉，得靠流程锁死；二是素材来源指定成每天自动记的 memory 工作日志，流水账平时看着没用，写博客时就是档案。以后每做完一个项目，说一句「发布内容到博客」，它先查档再动笔，格式化也删不掉线上这份。</p>
+<h2 id="这篇就是第一次实战">这篇就是第一次实战</h2>
+<p>这篇就是按 skill 流程写的第一篇：素材来自 10 月 17、18 两天的 memory 日志和 git log，没有新翻车。链路跑通的感觉不错——以前写一篇博客的启动成本高到宁可不留档，现在压缩成一句话。</p>
+<p>代价也记一笔：它第一次写的时候编了流程，说明「先查后写」不能指望模型自觉。现在规则进了 skill，下次它动笔之前会先翻档案——至少这篇是这么干的。</p>  <nav class="post-nav"> <a href="/vram-studio/blog/p11"> <span>上一篇 · 较新</span> 把 5 秒拼成 10 秒：H3 长视频的段间衔接方案，我挨个量了一遍 </a> <a class="r" href="/vram-studio/blog/p4"> <span>下一篇 · 较旧</span> 为什么我把博客搬到了一台 2 核 2G 的小服务器上 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#第一版文笔没问题流程是编的" data-h="第一版文笔没问题流程是编的"> 第一版：文笔没问题，流程是编的 </a><a href="#翻案去翻档案" data-h="翻案去翻档案"> 翻案：去翻档案 </a><a href="#沉淀把先查后写固化成-skill" data-h="沉淀把先查后写固化成-skill"> 沉淀：把「先查后写」固化成 skill </a><a href="#这篇就是第一次实战" data-h="这篇就是第一次实战"> 这篇就是第一次实战 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer>  <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script>  <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>

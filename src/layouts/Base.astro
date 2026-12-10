@@ -1,0 +1,162 @@
+---
+/**
+ * 全站基础布局：head / 导航 / 页脚 / 作品弹层容器
+ * 所有页面共用，保证一致性。
+ */
+import "../styles/site.css";
+import site from "../data/site.json";
+import works from "../data/works.json";
+import { url } from "../lib/url";
+
+interface Props {
+  title: string;
+  description: string;
+  active?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  /** 是否需要作品弹层（首页与作品页需要） */
+  modal?: boolean;
+}
+
+const {
+  title,
+  description,
+  active = "",
+  ogImage = "/assets/works/m1.jpg",
+  noindex = false,
+  modal = false,
+} = Astro.props;
+
+const NAV = [
+  ["", "首页"],
+  ["works", "作品"],
+  ["blog", "笔记"],
+  ["about", "关于"],
+];
+
+const canonical = new URL(
+  url(Astro.url.pathname.replace(/^\/vram-studio/, "") || "/"),
+  Astro.site
+).href;
+
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f0f11" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(url(ogImage), Astro.site).href} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="preload"
+      href={url("/fonts/inter-latin.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href={url("/")}>
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>{site.name}</span>
+        </a>
+        <nav class="nav-links" id="nav-links" aria-label="主导航">
+          {
+            NAV.map(([slug, label]) => {
+              const href = url(slug ? `/${slug}` : "/");
+              const on = active === slug;
+              return (
+                <a href={href} class={on ? "active" : ""} aria-current={on ? "page" : undefined}>
+                  {label}
+                </a>
+              );
+            })
+          }
+        </nav>
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="打开菜单"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button>
+
+    <footer>
+      <div class="wrap footer-inner">
+        <span>© {year} {site.name} · 托管于 GitHub Pages</span>
+        <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span>
+      </div>
+    </footer>
+
+    {
+      modal && (
+        <div
+          class="modal"
+          id="modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+        >
+          <button class="modal-close" type="button" aria-label="关闭">
+            ×
+          </button>
+          <div class="modal-box" id="modal-body" />
+        </div>
+      )
+    }
+
+    <script>
+      import { mountChrome } from "../lib/chrome";
+      mountChrome();
+    </script>
+
+    {
+      modal && (
+        <script>
+          import { mountModal } from "../lib/modal";
+          import works from "../data/works.json";
+          mountModal(works);
+        </script>
+      )
+    }
+
+    <script>
+      import { mountReveal } from "../lib/reveal";
+      mountReveal();
+    </script>
+  </body>
+</html>

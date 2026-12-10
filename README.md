@@ -1,138 +1,161 @@
-# 创客智造 · 站点维护说明
+# 创客智造 · 个人站点
 
-纯静态站点，无需构建，改完文件直接生效（浏览器强刷 Ctrl+F5）。
+创客装置 / AI 出片 / 教学沉淀。线上地址：<https://jio-demon.github.io/vram-studio/>
+
+技术栈：**Astro 6 静态生成 + GSAP ScrollTrigger**，无服务端。
+
+---
+
+## 日常改内容
+
+| 要改什么 | 改哪里 |
+|---|---|
+| 站点名、简介、社交链接 | `src/data/site.json` |
+| 作品（19 件） | `src/data/works.json` |
+| 笔记正文（17 篇） | `src/content/posts/*.md` |
+| 图片视频 | `assets/works/`、`assets/posts/`、`assets/refs/` |
+| 样式 | `src/styles/site.css` |
+| 页面结构 | `src/pages/*.astro`、`src/layouts/Base.astro` |
+
+### 构建与发布
+
+```bash
+npm install        # 首次
+npm run build      # 构建 + 把产物铺到仓库根目录
+git add -A && git commit -m "..." && git push
+```
+
+GitHub Pages 源是 **master 分支根目录**，push 后约 1 分钟自动更新。
+不需要在网页上改任何设置，也不需要 GitHub Actions。
+
+本地预览：
+
+```bash
+npm run dev        # http://localhost:4321/vram-studio/
+```
+
+---
+
+## 加一件作品
+
+在 `src/data/works.json` 数组里追加一项（数组已按日期倒序，插到对应位置）：
+
+```json
+{
+  "id": "m11",
+  "title": "作品名",
+  "type": "image",
+  "kind": "maker",
+  "date": "2026-12-10",
+  "model": "主控或模型名",
+  "tags": ["标签"],
+  "file": "/assets/works/m11.jpg",
+  "ratio": "1000 / 750",
+  "prompt": "设计思路。第一段会显示在弹层首屏，其余收进折叠区。",
+  "params": { "主控": "ESP32", "传感器": "TOF" },
+  "note": "工程手记",
+  "refs": ["/assets/refs/m11-a.jpg"],
+  "post": "m-newpost"
+}
+```
+
+字段说明：
+
+- `kind`：`"maker"` 是硬件装置（冷蓝徽标），`"ai"` 是 AI 出图出片
+- `type`：`"image"` 或 `"video"`；视频再加 `"video": "/assets/works/xxx.mp4"`，`file` 指封面
+- `ratio`：真实宽高比，卡片按它排版，不裁切（极端竖图有 460px 高度上限）
+- `post`：对应笔记的 id，弹层会出现「读完整手记 →」
+- `featured`：1–6 的数字，决定首页精选位与顺序；不写就不上首页
+- 空字段直接不写，渲染层会自动隐藏对应区块
+
+图片建议：宽度 ≤ 1100px，JPEG 质量 82 左右，单张 ≤ 200KB。
+
+---
+
+## 写一篇笔记
+
+在 `src/content/posts/` 新建 `<id>.md`：
+
+    ---
+    title: "标题"
+    date: 2026-12-10
+    category: "硬件"
+    excerpt: "列表页显示的一段摘要"
+    works: ["m11"]
+    ---
+
+    正文用标准 Markdown。
+
+    ## 小标题会自动进目录
+
+    ![图注](/assets/posts/xxx.jpg)
+
+    ::video{src="/assets/works/demo.mp4" caption="演示视频"}
+
+- `works` 字段建立「笔记 → 作品」关联，正文末尾会出现相关作品卡片
+- 代码块标语言（cpp / python / bash）才有高亮；流程示意用 text
+- 视频用 `::video{...}` 指令，不要写成 `![](xxx.mp4)`
+- 资源路径写 `/assets/...`，构建时自动补子目录前缀
+
+每篇笔记生成独立静态页 `/blog/<id>`，搜索引擎能抓到全文。
+旧地址 `post.html?id=<id>` 会自动跳转，外部分享过的链接不会断。
+
+---
 
 ## 目录结构
 
 ```
-index.html      首页
-works.html      作品画廊（可按图像/视频筛选，点开看提示词与参数）
-blog.html       文章列表
-post.html       文章详情，通过 ?id=p1 指定文章
-about.html      关于页
-assets/data.js  所有内容都在这里：SITE / WORKS / POSTS
-assets/app.js   渲染逻辑
-assets/style.css
-assets/works/   作品图片
+src/
+  data/site.json        站点信息
+  data/works.json       作品数据
+  content/posts/*.md    笔记正文
+  layouts/Base.astro    全站布局（head / 导航 / 页脚 / 弹层容器）
+  components/           WorkCard 等
+  pages/                路由：index / works / about / blog/index / blog/[id]
+  lib/                  url 工具、通用交互、弹层、滚动入场
+  styles/site.css       全部样式（design token 驱动）
+  plugins/              rehype 插件：视频指令、资源路径补前缀
+assets/                 图片视频（git 里唯一一份）
+public/fonts/           自托管 Inter latin 子集
+scripts/
+  prebuild.mjs          构建前把 assets 硬链接进 public
+  postbuild.mjs         补 .nojekyll / robots / 旧链接跳转，产物铺到根
+  migrate.mjs           一次性迁移脚本（旧 data.js → 新结构），留档
 ```
 
-## 换掉示例作品图
+根目录的 `*.html`、`_astro/`、`blog/`、`fonts/` 都是**构建产物**，
+由 `npm run build` 生成，不要手改——改了下次构建会被覆盖。
 
-把你的图按文件名覆盖即可，无需改代码：
+---
 
-```
-assets/works/w1.jpg  ~  w6.jpg
-```
+## 设计约定
 
-建议：宽度不超过 1100px，JPEG 质量 82 左右，单张控制在 200KB 以内。服务器带宽只有 4Mbps、月流量 300GB，图太大会拖慢加载。
+- **暗色摄影画廊**：中性炭黑底，彩色留给作品本身。
+  暖铜 `--accent` 只用在主 CTA、导航选中、筛选选中、标题渐变、统计数字、类型徽标；
+  装饰性小色块一律中性灰。
+- **三层渐进披露**：
+  1. 卡片只有图 + 标题，悬停（触屏常显）浮现年份与主控
+  2. 弹层首屏：大图 + 一句话思路 + 「读完整手记 →」
+  3. 折叠区：器件与工艺 / 过程图 / 完整提示词 / 工程手记
+- **动效克制**：只用 GSAP ScrollTrigger 做滚动入场，不做视差、钉住、逐字。
+  尊重 `prefers-reduced-motion`，且 JS 失败时内容保持可见。
+- **栅格按行填充**：视觉顺序与时间顺序一致（不用 CSS columns，那会先竖排再换列）。
 
-## 加一件新作品
+---
 
-### 推荐：用上传台
+## 部署要点
 
-双击 `../tools/upload/启动上传台.bat`（工具在站点仓库外，不会被发布），
-浏览器会自动打开本地页面：把图拖进去、填标题、点「保存并发布上线」。
+- `.nojekyll` 必须保留，否则 Pages 会用 Jekyll 处理，`_astro/` 目录被忽略
+- 站点在子目录 `/vram-studio/` 下，`astro.config.mjs` 的 `base` 已配好
+- Markdown 里的 `/assets/...` 由 `rehype-base` 插件补前缀，组件里用 `url()` 工具
+- 媒体在 git 里只存一份（根 `assets/`），`public/assets/` 是构建期硬链接，已 gitignore
 
-它自动完成这些事：
+---
 
-- 图片压成 WebP（最长边 1600px，单张压到 200KB 以内），保持原始宽高比
-- 自动分配 id（w7、w8…），写进 `assets/data.js` 底部的自动维护区
-- `git add` + `commit` + `push` 到 GitHub
+## 变更记录
 
-发布后：GitHub Pages 约 1 分钟更新；腾讯云主站由服务器上的 cron 每 5 分钟自动拉取。
-
-### 手工加（也可以）
-
-在 `assets/data.js` 的 `WORKS` 数组里追加一项：
-
-```js
-{
-  id: "w7",
-  title: "作品名",
-  type: "image",            // image 或 video
-  date: "2026-09-25",
-  model: "使用的模型",
-  tags: ["标签"],
-  file: "assets/works/w7.jpg",
-  ratio: "1024 / 1024",     // 可选：真实宽高比，不写则图像按 1:1、视频按 16:9
-  prompt: "完整提示词",
-  params: { 采样器: "DPM++ 2M Karras", 步数: "32", CFG: "6.5", 分辨率: "1344x768" },
-  note: "一句话手记"
-}
-```
-
-`params` 的键可以任意增减，页面会自动渲染。
-
-视频作品额外需要一个 `video` 字段指向视频文件，`file` 则指向封面图；
-详情弹层会渲染成播放器（封面作为 poster）。例如：
-
-```js
-{
-  id: "w8",
-  title: "机械蜂鸟",
-  type: "video",
-  file: "assets/works/w8-cover.webp",   // 卡片与封面
-  video: "assets/works/w8.mp4",         // 点开播放
-  ratio: "1280 / 720"
-}
-```
-
-## 自动同步主站
-
-服务器上有一条 cron，每 5 分钟把 GitHub 上的最新提交同步到 `/usr/share/caddy`：
-
-```
-*/5 * * * * cd /opt/site-mirror && git fetch -q origin master \
-  && git merge --ff-only -q origin/master \
-  && rsync -a --delete --exclude=.git . /usr/share/caddy/
-```
-
-所以正常流程只有一步：**push 上去，两边都会自己更新**。
-
-需要立刻生效时，手动跑一次：
-
-```bash
-cd /opt/site-mirror && git pull && rsync -a --delete --exclude=.git . /usr/share/caddy/
-```
-
-## 写一篇新文章
-
-在 `POSTS` 数组里追加，`body` 是段落数组：
-
-- 普通字符串 → 段落
-- 以 `## ` 开头 → 小标题
-- 含换行 + `- ` → 段落 + 无序列表
-- 以 `1. ` 开头 → 有序列表
-
-## 两个在线地址
-
-| 地址 | 用途 | 特点 |
-|---|---|---|
-| http://134.175.39.69/ | **主站**（腾讯云 Lighthouse · 广州） | 国内快；备案后绑 makermake.top |
-| https://jio-demon.github.io/vram-studio/ | **预览站**（GitHub Pages） | 免费、自动 HTTPS、push 即上线；国内访问不稳定 |
-
-### 关于 GitHub Pages
-
-`master` 分支根目录已配置为 Pages 源，推送后约 1 分钟自动发布。
-
-```bash
-# 查看发布状态（building → built）
-gh api repos/jio-demon/vram-studio/pages --jq '.status'
-
-# 手动触发重新发布
-gh api -X POST repos/jio-demon/vram-studio/pages/builds
-```
-
-注意事项：
-
-- `.nojekyll` 必须保留 —— 它让 Pages 跳过 Jekyll 处理，直接原样发布静态文件
-- 站内资源全部使用**相对路径**，所以部署在子目录 `/vram-studio/` 下也不会断
-- **不要把 Pages 当主站**：其 CDN 在境外，国内访客经常慢或打不开
-
-## 已知限制
-
-- 服务器在广州，绑定自定义域名需要 ICP 备案，未备案前只能走 IP 访问
-- 没有 HTTPS，需要域名 + 备案后才能申请证书
-- 默认备份目录：`/usr/share/caddy-bak`（原 Caddy 默认页）
-- 页面 `<link rel="canonical">` 目前指向 `https://makermake.top/`，
-  域名解析 + 备案完成前该地址不可访问，属预期
+- **2026-12** 迁到 Astro 静态生成；笔记改真实独立 URL；三层渐进披露；
+  暗色提纯（装饰色退中性）；自托管 Inter；GSAP 滚动入场；
+  作品按日期排序、栅格按行填充；作品与笔记双向互链；
+  移除已废弃的设备状态页；腾讯云服务器停用，站点统一走 GitHub Pages。
+- 旧版「上传台」工具已不在本机，改为直接编辑数据文件 + `npm run build`。

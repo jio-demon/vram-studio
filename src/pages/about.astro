@@ -1,0 +1,106 @@
+---
+/**
+ * 关于页 —— 两条线的自述 + 设备与工具栈
+ */
+import Base from "../layouts/Base.astro";
+import site from "../data/site.json";
+import works from "../data/works.json";
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("posts");
+const makerCount = works.filter((w) => w.kind === "maker").length;
+
+const GEAR = [
+  ["显卡", "RTX 2080 Ti（改装显存）"],
+  ["CPU", "i7-10870H 八核"],
+  ["内存", "32GB DDR4 2400"],
+  ["存储", "KIOXIA 960GB + Kingston 1.44TB"],
+  ["主屏", "34.7 英寸带鱼屏"],
+];
+
+const TOOLS = [
+  ["出图", "ComfyUI（Desktop 版）"],
+  ["出视频", "MiniMax H3"],
+  ["硬件", "Arduino / ESP32 / K210 / 树莓派"],
+  ["图形化", "Mixly · Mind+"],
+  ["结构", "SolidWorks + 3D 打印 + 激光切割"],
+  ["站点", "Astro 静态生成 + GSAP"],
+  ["托管", "GitHub Pages"],
+];
+---
+
+<Base
+  title={`关于 · ${site.name}`}
+  description="一间堆满散热器和杜邦线的工作间。创客装置与教学沉淀，加上本地 AI 出图出片的实战记录。"
+  active="about"
+>
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head" data-reveal><h2>关于</h2></div>
+      <div class="about-grid">
+        <div class="prose" style="max-width:none">
+          <p>{site.intro}</p>
+
+          <h2>这里会更新什么</h2>
+          <ul>
+            <li>做出来的硬件装置：从传感器选型到机械结构，附实测数据和失败的那部分</li>
+            <li>边缘 AI 与云端视觉的取舍，以及自己训小模型的完整链路</li>
+            <li>课程设计与教学复盘：学时怎么排、考核怎么加权、出勤实际如何</li>
+            <li>本地出图与出视频的作品，附完整提示词和参数</li>
+            <li>ComfyUI 工作流的改造记录</li>
+          </ul>
+
+          <h2>两条线</h2>
+          <p>
+            一条是<strong>创客与教学</strong
+            >：带学生做 Arduino、K210、3D 打印和机器人搭建，沉淀了 Arduino
+            基础与进阶、物联网、百变机器人、创客发明家等多套课件；自己也做装置，方向偏无障碍与医疗康复。
+          </p>
+          <p>
+            另一条是<strong>本地 AI 出片</strong>：在改装显存的 2080 Ti 上跑 ComfyUI 与
+            MiniMax H3，把踩过的坑量化记下来。
+          </p>
+          <p>
+            两条线的共同点是：都要求东西真的能跑起来，而不是停在方案里。所以这里的每篇记录都尽量带上实测数字，包括不好看的那些。
+          </p>
+          <p>
+            目前站内有 {works.length} 件作品（其中 {makerCount} 件是自己做的装置）、{posts.length}
+            篇笔记。装置那部分大多配了完整手记，点开作品就能顺着读下去。
+          </p>
+
+          <h2>联系</h2>
+          <div class="link-row">
+            {
+              site.links.map((l) => (
+                <a
+                  class="link-pill"
+                  href={l.url}
+                  target={l.url.startsWith("http") ? "_blank" : undefined}
+                  rel={l.url.startsWith("http") ? "noopener" : undefined}
+                >
+                  {l.label}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <div>
+          <div class="spec-card" data-reveal>
+            <div class="spec-card-label">主力设备</div>
+            <table class="spec-table">
+              {GEAR.map(([k, v]) => <tr><td>{k}</td><td>{v}</td></tr>)}
+            </table>
+          </div>
+
+          <div class="spec-card" data-reveal>
+            <div class="spec-card-label">常用工具</div>
+            <table class="spec-table">
+              {TOOLS.map(([k, v]) => <tr><td>{k}</td><td>{v}</td></tr>)}
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

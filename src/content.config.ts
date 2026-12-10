@@ -1,0 +1,19 @@
+import { defineCollection, z } from "astro:content";
+import { glob } from "astro/loaders";
+
+/**
+ * 笔记集合：src/content/posts/*.md
+ * works 字段建立「笔记 → 作品」反向关联，弹层那边是正向。
+ */
+const posts = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/posts" }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.string(),
+    category: z.string(),
+    excerpt: z.string(),
+    works: z.array(z.string()).optional(),
+  }),
+});
+
+export const collections = { posts };

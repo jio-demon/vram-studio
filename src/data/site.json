@@ -1,0 +1,20 @@
+{
+  "name": "创客智造",
+  "handle": "MakerMake",
+  "tagline": "把想法做成能跑的东西",
+  "intro": "一间堆满散热器和杜邦线的工作间。前半段在讲台上带学生做 Arduino、K210 和 3D 打印，后半段在本地跑 ComfyUI 与 MiniMax H3 出图出片。这里放做出来的装置、写过的课程，以及一路踩过的坑——包括失败的那部分。",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/jio-demon"
+    },
+    {
+      "label": "Bilibili",
+      "url": "https://space.bilibili.com/821413"
+    },
+    {
+      "label": "邮箱",
+      "url": "mailto:83571096@qq.com"
+    }
+  ]
+}

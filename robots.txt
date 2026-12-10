@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jio-demon.github.io/vram-studio/sitemap-index.xml

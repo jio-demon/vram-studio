@@ -1,0 +1,114 @@
+---
+/**
+ * 首页 —— 单一视觉焦点 + 六件手选代表作
+ */
+import Base from "../layouts/Base.astro";
+import WorkCard from "../components/WorkCard.astro";
+import site from "../data/site.json";
+import works from "../data/works.json";
+import { getCollection } from "astro:content";
+import { url, fmtDate } from "../lib/url";
+
+const posts = (await getCollection("posts")).sort((a, b) =>
+  a.data.date < b.data.date ? 1 : -1
+);
+
+// 手选代表作，顺序由 works.json 的 featured 字段决定
+const featured = works
+  .filter((w) => w.featured)
+  .sort((a, b) => a.featured! - b.featured!);
+
+const makerCount = works.filter((w) => w.kind === "maker").length;
+const recent = posts.slice(0, 4);
+const hero = works.find((w) => w.id === "m1")!;
+const float = works.find((w) => w.id === "w1")!;
+---
+
+<Base
+  title={`${site.name} · 创客装置、AI 出片与教学沉淀`}
+  description={site.intro}
+  active=""
+>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">创客装置 · AI 出片 · 教学沉淀</span>
+        <h1>把想法<span class="grad">做成能跑的东西</span></h1>
+        <p class="lead">{site.intro}</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href={url("/works")}>看作品</a>
+          <a class="btn btn-ghost" href={url("/blog")}>读笔记</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <div class="stat-num">{works.length}</div>
+            <div class="stat-label">件已发布作品</div>
+          </div>
+          <div>
+            <div class="stat-num">{posts.length}</div>
+            <div class="stat-label">篇技术笔记</div>
+          </div>
+          <div>
+            <div class="stat-num">{makerCount}</div>
+            <div class="stat-label">件创客装置</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="art-main">
+          <img
+            src={url(hero.file)}
+            alt="视障触觉导航装置实物"
+            width="570"
+            height="427"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="art-float">
+          <img
+            src={url(float.file)}
+            alt="雨夜霓虹街角的赛博朋克插画"
+            width="1024"
+            height="1024"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head" data-reveal>
+        <h2>精选作品</h2>
+        <a class="more" href={url("/works")}>全部 {works.length} 件 →</a>
+      </div>
+      <div class="grid">
+        {featured.map((w, i) => <WorkCard work={w} index={i} eager />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head" data-reveal>
+        <h2>最近笔记</h2>
+        <a class="more" href={url("/blog")}>全部 {posts.length} 篇 →</a>
+      </div>
+      <div class="post-list">
+        {
+          recent.map((p) => (
+            <a class="post-item" href={url(`/blog/${p.id}`)} data-reveal>
+              <span class="post-date">{fmtDate(p.data.date)}</span>
+              <span class="post-main">
+                <span class="post-title">{p.data.title}</span>
+                <span class="tag">{p.data.category}</span>
+                <div class="post-excerpt">{p.data.excerpt}</div>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

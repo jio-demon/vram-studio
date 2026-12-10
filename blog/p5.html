@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>一句话让智能体接管 ComfyUI：我把 H3 出片做成了一场对话 · 创客智造</title><meta name="description" content="本地出片最累的不是等生成，是生成前的十几步重复操作。我把整条链路交给了智能体：我说一句话，它自己写提示词、传参考图、跑工作流、收成品。这篇记录三件事：怎么连、翻了多少车、以及为什么 22GB 显存还是不够。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/p5.html"><meta property="og:type" content="website"><meta property="og:title" content="一句话让智能体接管 ComfyUI：我把 H3 出片做成了一场对话 · 创客智造"><meta property="og:description" content="本地出片最累的不是等生成，是生成前的十几步重复操作。我把整条链路交给了智能体：我说一句话，它自己写提示词、传参考图、跑工作流、收成品。这篇记录三件事：怎么连、翻了多少车、以及为什么 22GB 显存还是不够。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/works/m1.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/p5.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Tue Sep 22 2026 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">智能体</span> <span>约 7 分钟读完</span> </div> <h1>一句话让智能体接管 ComfyUI：我把 H3 出片做成了一场对话</h1> <p>本地出片有个很反直觉的事：真正耗时间的不是模型在跑的那几分钟，而是跑之前的那十几步。打开 ComfyUI，传参考图，改提示词，调秒数，点排队，等跑完，再去 output 目录里翻文件名。做一次是乐趣，做到第十次就是折磨。</p>
+<p>所以我给自己定了个目标：这些操作一步都不亲手做，我只说一句话，剩下的全交给智能体。</p>
+<h2 id="你只需要说人话">你只需要说人话</h2>
+<p>现在出片的起点是这样的：我把一张角色海报丢给智能体，配上一句「做一段他在雨巷里回头看镜头的五秒镜头」。没有节点，没有参数，没有文件路径。</p>
+<p>接下来它会自己完成所有事：按 H3 的六段式结构把这句话改写成模型听得懂的提示词，把参考图传进 ComfyUI 的 input 目录，按公式把 5 秒换算成 124 帧并自动对齐，提交工作流，轮询到完成，最后把成片按「成品视频」分类收进资产库。我要做的只是等三四分钟，然后看成片。</p>
+<h2 id="链路五层每层只做一件事">链路：五层，每层只做一件事</h2>
+<pre class="astro-code github-dark-default" style="background-color:#0d1117;color:#e6edf3; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>我（一句话）</span></span>
+<span class="line"><span>  → 智能体：读技能、写 H3 提示词</span></span>
+<span class="line"><span>  → MCP：ComfyTV 端点 http://127.0.0.1:8188/comfytv/mcp</span></span>
+<span class="line"><span>  → ComfyTV 画布：stage 编排 / 资产库</span></span>
+<span class="line"><span>  → ComfyUI：H3 turbo8 工作流</span></span>
+<span class="line"><span>  → output 目录：成片回收入库</span></span></code></pre>
+<p>真正让这一切成立的是中间那层 MCP。ComfyTV 插件在 ComfyUI 的本地端口上直接开了 MCP 端点，智能体通过它就能读写画布、跑 stage、探测视频元数据，甚至直接看胶片预览图来确认内容。不用自己再写一层中间服务，插件把接口准备好了。</p>
+<h2 id="第一道坑别碰内置工作流">第一道坑：别碰内置工作流</h2>
+<p>第一次尝试翻车翻得很直接。ComfyTV 内置那个 Local MiniMax H3 R2V 工作流，25 步配非 turbo 权重，跑了十分钟还没出片，我直接叫停了。</p>
+<p>后来自己改了一份 turbo8 模板，同样的 5 秒片段，4 步采样，三到四分钟就出来了。核心配置是这几项，动任何一个都可能踩雷</p>
+<ul>
+<li>UNET：minimax_h3_fused_refdelta_r1024_turbo8_mystic07_int8_convrot</li>
+<li>CLIP：qwen3vl_32b_heretic_minimax_h3_nvfp4，type 设为 minimax</li>
+<li>VAE：视频 VAE int8</li>
+<li>采样：res_multistep + simple，4 步，BasicGuider</li>
+<li>分辨率：ResolutionSelector 16:9 0.4MP</li>
+<li>注意力：H3SLAAttention 0.9 / 64</li>
+</ul>
+<p>还有一个容易想当然的坑：turbo8 权重已经融合了加速，不要再给它叠加速 LoRA。那些 LoRA 是给 fl2va_pruned 基础模型做首尾帧玩法准备的，叠在 turbo8 上只会互相干扰。</p>
+<h2 id="第二道坑让智能体写模型听得懂的话">第二道坑：让智能体写模型听得懂的话</h2>
+<p>我原以为写提示词是最难交给别人的部分，结果恰恰相反。H3 的提示词有明确的六段式结构，规则足够清晰，写成技能文件让智能体读一遍，它就能把一句大白话改写成合格的长提示词。</p>
+<p>中文场景下反复验证有效的写法就四条</p>
+<ol>
+<li>开头声明：ref_image_0 为&#x3C;角色>主体参考，写清发型、瞳色、服饰、标志性道具，并强调人物特征保持不变</li>
+<li>按秒分镜：0—2 秒做什么，2—3.5 秒做什么，每一段都要带动作和镜头运动</li>
+<li>收尾固定两段：视觉风格 + 声音设计</li>
+<li>风格词写具体：真人实拍电影质感、35mm 胶片颗粒、真实皮肤纹理，并明确补一句绝非二次元或插画风格</li>
+</ol>
+<p>第四条看起来多余，其实最关键。抽象风格词只会被模型理解成「加饱和度」，具体的材质描述才会真正落到像素上。这一条是我在几十次对比里得出的结论。</p>
+<h2 id="第三道坑22gb-显存也不够">第三道坑：22GB 显存也不够</h2>
+<p>我的 2080 Ti 是改装过的 22GB，本来以为显存已经不是瓶颈，结果在提分辨率这一步翻了车。提高分辨率我用的不是后处理超分，而是 SelfLift：前几步低分辨率去噪，潜空间放大，剩余步高分辨率收尾，总步数不变。</p>
+<p>实测出来的红线很硬</p>
+<ul>
+<li>0.5 档（约 1080×608）：安全，日常用这一档</li>
+<li>0.6 档（1296×736）：高分辨率阶段直接 CUDA OOM，整个 ComfyUI 进程跟着崩掉</li>
+<li>0.8 档（1728×960）：短边超出 H3 训练分布的 768，画面质量有风险</li>
+</ul>
+<p>另一个花了不少时间的教训：SageAttention 在这张卡上完全没用。Turing 是 sm_75，加载不了需要 sm80+ 的 CUDA 内核；Triton 路径又因为默认共享内存需求 67584 字节超过 Turing 的 65536 上限而静默回退到普通注意力。装了等于没装，注意力加速只能靠 H3 自带的稀疏注意力补丁。</p>
+<p>所以结论有点残酷：改显存能解决容量问题，解决不了架构问题。2080 Ti 没有 FP8 硬件加速，也不支持 FlashAttention-3，很多新模型只能走 FP16 或量化版。买卡之前想清楚这一点。</p>
+<h2 id="现在真正的出片体验">现在真正的出片体验</h2>
+<p>整个流程里我只介入两个环节：说一句想要什么，以及看完之后说一句改哪里。不满意就让它改提示词重跑，来回两三轮基本就能用。</p>
+<p>过程中也有几处比我预想顺利的地方。提示词这块智能体写得比我快也比我省心；资产入库这个习惯被强制执行之后，找历史素材终于不用翻文件夹了；而轮询任务状态这种机器该干的活，本来就该机器干。</p>
+<h2 id="按难受程度排序的四个坑">按难受程度排序的四个坑</h2>
+<ol>
+<li>新传到 input 的文件，ComfyUI 页面要按 F5 刷新，否则 widget 校验死活过不去，报错还不告诉你为什么</li>
+<li>/prompt 返回 node_errors 别硬猜，按错误提示改输入名或节点类型，自动增长的输入名按 UI 里的原名传就行</li>
+<li>生成慢先怀疑权重：确认是 turbo8 + 4 步，而不是 ref2va_pruned + 25 步</li>
+<li>素材和成品一定要入库（人物素材 / 场景素材 / 成品视频），不然下一次想复用根本找不着</li>
+</ol>
+<h2 id="下一步">下一步</h2>
+<p>现在还只是单镜头。接下来想让智能体自己处理多镜头拼接，以及做镜头之间的一致性检查——目前两段视频拼接时，人物的服装细节偶尔会漂。等这套跑顺了，出片就真的只剩下一句话的事了。</p>
+<p>如果你也想试，我的建议是先想清楚一件事：你要的是自动化，还是自己动手的过程。这套链路省的是重复操作，省不掉审美判断。成片行不行，最后看的还是你的眼睛。</p>  <nav class="post-nav"> <a href="/vram-studio/blog/p6"> <span>上一篇 · 较新</span> 我把智能体接进 Home Assistant，让小爱同学替我报信 </a> <a class="r" href="/vram-studio/blog/m-edgeai"> <span>下一篇 · 较旧</span> 一百张照片训一个模型：K210 边缘视觉的三个实战项目 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#你只需要说人话" data-h="你只需要说人话"> 你只需要说人话 </a><a href="#链路五层每层只做一件事" data-h="链路五层每层只做一件事"> 链路：五层，每层只做一件事 </a><a href="#第一道坑别碰内置工作流" data-h="第一道坑别碰内置工作流"> 第一道坑：别碰内置工作流 </a><a href="#第二道坑让智能体写模型听得懂的话" data-h="第二道坑让智能体写模型听得懂的话"> 第二道坑：让智能体写模型听得懂的话 </a><a href="#第三道坑22gb-显存也不够" data-h="第三道坑22gb-显存也不够"> 第三道坑：22GB 显存也不够 </a><a href="#现在真正的出片体验" data-h="现在真正的出片体验"> 现在真正的出片体验 </a><a href="#按难受程度排序的四个坑" data-h="按难受程度排序的四个坑"> 按难受程度排序的四个坑 </a><a href="#下一步" data-h="下一步"> 下一步 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer>  <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script>  <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>

@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>54 学时怎么排：Arduino 课程的项目化设计与四个班的出勤实测 · 创客智造</title><meta name="description" content="把一门 Arduino 课拆成八个项目而不是八个章节，考核里过程评价占 60%、期末作品占 40%。线上转课时重排了 18 次课的加权评分（签到 28 次满分、讨论回复 2 分赞 1 分）。四个班 28/44/43/36 人，签到率 90.5%–95.9%。附完整授课计划、教材与耗材预算。"><meta name="theme-color" content="#0f0f11"><link rel="canonical" href="https://jio-demon.github.io/vram-studio/blog/m-teach.html"><meta property="og:type" content="website"><meta property="og:title" content="54 学时怎么排：Arduino 课程的项目化设计与四个班的出勤实测 · 创客智造"><meta property="og:description" content="把一门 Arduino 课拆成八个项目而不是八个章节，考核里过程评价占 60%、期末作品占 40%。线上转课时重排了 18 次课的加权评分（签到 28 次满分、讨论回复 2 分赞 1 分）。四个班 28/44/43/36 人，签到率 90.5%–95.9%。附完整授课计划、教材与耗材预算。"><meta property="og:image" content="https://jio-demon.github.io/vram-studio/assets/works/m1.jpg"><meta property="og:url" content="https://jio-demon.github.io/vram-studio/blog/m-teach.html"><meta name="twitter:card" content="summary_large_image"><link rel="preload" href="/vram-studio/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"><link rel="stylesheet" href="/vram-studio/_astro/Base.H7YtEa3W.css"></head> <body> <a class="skip-link" href="#main">跳到主要内容</a> <header class="nav"> <div class="wrap nav-inner"> <a class="brand" href="/vram-studio/"> <span class="brand-mark" aria-hidden="true"></span> <span>创客智造</span> </a> <nav class="nav-links" id="nav-links" aria-label="主导航"> <a href="/vram-studio/" class> 首页 </a><a href="/vram-studio/works" class> 作品 </a><a href="/vram-studio/blog" class="active" aria-current="page"> 笔记 </a><a href="/vram-studio/about" class> 关于 </a> </nav> <button class="nav-toggle" id="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links"> <span></span><span></span><span></span> </button> </div> </header> <div class="progress" id="progress" aria-hidden="true"></div> <main id="main">  <section class="block"> <div class="wrap"> <div class="post-layout"> <article class="prose" id="post"> <div class="post-meta-bar"> <span>Sun Apr 12 2020 08:00:00 GMT+0800 (香港标准时间)</span> <span class="tag" style="margin-left:0">教学</span> <span>约 9 分钟读完</span> </div> <h1>54 学时怎么排：Arduino 课程的项目化设计与四个班的出勤实测</h1> <p>这篇不讲技术，讲<strong>怎么把一门硬件课设计成学生真的能做完的样子</strong>。留存资料里有完整的授课计划原件、在线教案、学习指南和四个班的签到统计，数字都是查表得来的。</p>
+<h2 id="课程骨架54-学时实践比理论多">课程骨架：54 学时，实践比理论多</h2>
+<p>授课计划原件（编制日期 2020.2.23）里的核心数据：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总学时</td>
+<td>54</td>
+</tr>
+<tr>
+<td>开设学期数</td>
+<td>1</td>
+</tr>
+<tr>
+<td>教学周数</td>
+<td>2</td>
+</tr>
+<tr>
+<td>周学时</td>
+<td>27</td>
+</tr>
+<tr>
+<td>理论学时</td>
+<td>24</td>
+</tr>
+<tr>
+<td>实践学时</td>
+<td>26</td>
+</tr>
+<tr>
+<td>习题 / 复习</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>机动学时</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实践 26 > 理论 24</strong>，而且习题和复习都排 0。这是有意的：硬件课上讲十遍不如接一次线，复习时间全部让给动手。留 4 学时机动，因为总有学生的板子烧了、驱动装不上、或者某个传感器批次有问题。</p>
+<p>教材用《Arduino 程序设计基础》（陈吕洲，北京航空航天大学出版社，2015 年第 2 版）。耗材费预算 <strong>9000 元</strong>，其余经费项为 0——硬件课的钱基本全花在元器件上。</p>
+<h2 id="模块划分">模块划分</h2>
+<p>五个模块，注意第三个模块塞进了四个完整项目：</p>
+<ol>
+<li>认识 Arduino</li>
+<li>Arduino 基础</li>
+<li>传感器及模块使用（人体感应灯、达文西之灯、身高测量仪、红外遥控开关）</li>
+<li>通信</li>
+<li>课程考核（PPT 说明 + 答辩）</li>
+</ol>
+<h2 id="八个项目不是八个章节">八个项目，不是八个章节</h2>
+<p>整门课用项目教学法串起来，八个项目按难度递进：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>训练的核心能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人体感应灯</td>
+<td>数字输入 + 条件判断</td>
+</tr>
+<tr>
+<td>达文西之灯</td>
+<td>多路输出与时序</td>
+</tr>
+<tr>
+<td>电子钢琴</td>
+<td>蜂鸣器频率与按键映射</td>
+</tr>
+<tr>
+<td>倒车雷达</td>
+<td>超声波测距 + 阈值分级</td>
+</tr>
+<tr>
+<td>身高测量仪</td>
+<td>测距换算 + 显示</td>
+</tr>
+<tr>
+<td>蓝牙灯</td>
+<td>串口通信</td>
+</tr>
+<tr>
+<td>红外遥控开关</td>
+<td>红外解码与协议</td>
+</tr>
+<tr>
+<td>创客马拉松</td>
+<td>综合命题、自主选题</td>
+</tr>
+</tbody>
+</table>
+<p>这个顺序的逻辑是：<strong>先让学生看到现象，再解释原理</strong>。人体感应灯只要接线正确就会亮，成就感立刻到手；等到倒车雷达才引入「阈值」这种抽象概念，此时学生已经有了「读数会跳」的直觉。</p>
+<p>最后压轴是创客马拉松——不给题目，自己选。这是整门课唯一没有标准答案的环节。</p>
+<h2 id="考核过程-60作品-40">考核：过程 60%，作品 40%</h2>
+<ul>
+<li>目标评价（期末作品制作）：<strong>40%</strong></li>
+<li>过程评价（作业 / 考勤 / 纪律）：<strong>60%</strong></li>
+</ul>
+<p>过程占大头是刻意的。硬件课最怕的是「期末抄一个别人的代码交上来」，把分数压在平时的每一次接线、每一次调试记录上，抄就没有意义了。</p>
+<h2 id="转线上18-次课的加权重排">转线上：18 次课的加权重排</h2>
+<p>2020 年 4 月转线上教学（超星平台），重做了一份教案：56 学时 = 28 理论 + 28 实验，18 工业设计 1/2/职班，第 7–8 周共两周，<strong>18 次课每次 4 学时</strong>。</p>
+<p>模块五「课程考核—创客马拉松」占了第 14–18 次课，五次课的内容分别是：作品构思 / 传感器复习 / 开始制作 / 制作过程 ×2。也就是说<strong>整个考核阶段占了全课程近三分之一的时间</strong>。</p>
+<p>线上没法盯着学生接线，只能靠平台数据约束参与度。学习指南里定了 10 项加权：</p>
+<table>
+<thead>
+<tr>
+<th>考核项</th>
+<th>权重</th>
+<th>满分口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>作业</td>
+<td>20%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>章节测验</td>
+<td>15%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>考试</td>
+<td>15%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>签到</td>
+<td>10%</td>
+<td>28 次满分</td>
+</tr>
+<tr>
+<td>音视频观看</td>
+<td>10%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>项目制作</td>
+<td>10%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>课堂互动</td>
+<td>5%</td>
+<td>积分 100 满分</td>
+</tr>
+<tr>
+<td>线上讨论</td>
+<td>5%</td>
+<td>回复 2 分、被赞 1 分，上限 100</td>
+</tr>
+<tr>
+<td>阅读</td>
+<td>5%</td>
+<td>60 分钟满分</td>
+</tr>
+<tr>
+<td>直播</td>
+<td>5%</td>
+<td>60 分钟满分</td>
+</tr>
+</tbody>
+</table>
+<p>这套权重里有几个细节值得说：签到 28 次而不是 18 次，是因为每次课上下半场各签一次；讨论区「回复 2 分、被赞 1 分」是为了鼓励有质量的回答而不是刷条数；阅读和直播都按 60 分钟封顶，避免挂机刷时长。</p>
+<blockquote>
+<p>一处需要说明的资料出入：这份在线教案的封面课程名写的是「产品设计软件应用」，而文件名与全部内容是 C 语言基础与 Arduino 应用。应该是套用了模板未改封面，此处按内容记录。</p>
+</blockquote>
+<h2 id="四个班的实际出勤">四个班的实际出勤</h2>
+<p>签到表逐班统计（按学号去重计数，签到率取表内百分比列）：</p>
+<table>
+<thead>
+<tr>
+<th>班级</th>
+<th>人数</th>
+<th>签到率</th>
+<th>最多出勤次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C语言基础与Arduino应用 · 18工业设计职班</td>
+<td>28</td>
+<td>90.5%</td>
+<td>36</td>
+</tr>
+<tr>
+<td>产品样板分析与制作 · 19工业设计1班</td>
+<td>44</td>
+<td>91.7%</td>
+<td>17</td>
+</tr>
+<tr>
+<td>产品样板分析与制作 · 19工业设计2班</td>
+<td>43</td>
+<td>95.9%</td>
+<td>18</td>
+</tr>
+<tr>
+<td>产品样板分析与制作 · 19工业设计职班</td>
+<td>36</td>
+<td>85.4%</td>
+<td>16</td>
+</tr>
+</tbody>
+</table>
+<p>合计 151 人次规模，签到率区间 85.4%–95.9%。<strong>19 工业设计 2 班的 95.9% 是最高的</strong>，而职班普遍偏低——这和线上教学的自律要求有关，也提示后续对职班需要更强的过程干预。</p>
+<p>统计时踩过一个坑：不同年份的签到表列结构不一样，18 届的签到率在 M 列、19 届在 N 列。第一次读错列得出 34.1% 这种荒谬数字，回查表头（F出勤 / G缺勤 / H已过期 / I早退 / J迟到 / K病假 / L事假 / M签到率）才发现。<strong>跨年度的表格千万别假设列位置一致。</strong></p>
+<p>另外，所有统计只取学号计数，学生姓名一律不进入任何展示材料。</p>
+<h2 id="其他课程的留存规模">其他课程的留存规模</h2>
+<p>除了 Arduino 主线，还沉淀了几套课件：</p>
+<table>
+<thead>
+<tr>
+<th>课程</th>
+<th>留存规模</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>物联网课程</td>
+<td>16 课时（智能交通 4 / 智能家居 5 / 智慧农场 5 / 基础 1 / DIY 1）</td>
+</tr>
+<tr>
+<td>百变机器人第一期</td>
+<td>17 课时，每课含 PPT + 搭建图 PDF + 教案 + Mixly 程序</td>
+</tr>
+<tr>
+<td>创客发明家</td>
+<td>16 课 PDF（什么是创客 → 公园人数计算器）</td>
+</tr>
+<tr>
+<td>Arduino 基础</td>
+<td>15 课 PPT（LED → 舵机）</td>
+</tr>
+<tr>
+<td>Arduino 进阶</td>
+<td>11 个项目目录</td>
+</tr>
+<tr>
+<td>AI 课件 2022</td>
+<td>16 课大纲，其中 4 课有实体课件留存</td>
+</tr>
+<tr>
+<td>常州 K210</td>
+<td>11 个视频 + 12 组 MixNO 课件</td>
+</tr>
+<tr>
+<td>EV3 丛林探险</td>
+<td>12 个压缩包</td>
+</tr>
+<tr>
+<td>9686 搭建</td>
+<td>24 个视频 + 图纸</td>
+</tr>
+</tbody>
+</table>
+<p>物联网那 16 课时的分布很能说明设计思路：智能家居和智慧农场各占 5 课时，因为这两类场景学生最有生活经验；智能交通 4 课时偏演示；最后留 1 课时 DIY。</p>
+<p>AI 课件 2022 这里必须说实话：<strong>16 课目录里只有第二、三、四、六课有实体文件，其余 12 个是空目录</strong>。不能说「做了 16 课课件」。留存的两课内容分别是 SD 卡读写与 320×240 屏幕绘图、以及光的三原色与 lab/rgb 色彩空间转换加屏幕取色识别。</p>
+<p>百变机器人的教案格式最完整，以《智能小夜灯》为例：1 课时 90 分钟，DeepRed 机器人 LEVEL1 套件，教法写明师生互动讨论 / 小组协作 / 游戏教学，其中含一个 10 分钟讨论环节。<strong>每节课都留出讨论时间</strong>，这是我从这套课件里学到最有用的一条。</p>  <nav class="post-nav"> <a href="/vram-studio/blog/p4"> <span>上一篇 · 较新</span> 为什么我把博客搬到了一台 2 核 2G 的小服务器上 </a> <a class="r" href="/vram-studio/blog/p2"> <span>下一篇 · 较旧</span> H3 提示词怎么写才不像 AI 味 </a> </nav> </article> <aside class="toc" id="toc" aria-label="本文目录"> <div class="toc-title">本文目录</div> <a href="#课程骨架54-学时实践比理论多" data-h="课程骨架54-学时实践比理论多"> 课程骨架：54 学时，实践比理论多 </a><a href="#模块划分" data-h="模块划分"> 模块划分 </a><a href="#八个项目不是八个章节" data-h="八个项目不是八个章节"> 八个项目，不是八个章节 </a><a href="#考核过程-60作品-40" data-h="考核过程-60作品-40"> 考核：过程 60%，作品 40% </a><a href="#转线上18-次课的加权重排" data-h="转线上18-次课的加权重排"> 转线上：18 次课的加权重排 </a><a href="#四个班的实际出勤" data-h="四个班的实际出勤"> 四个班的实际出勤 </a><a href="#其他课程的留存规模" data-h="其他课程的留存规模"> 其他课程的留存规模 </a> </aside> </div> <div style="margin-top:var(--sp-12)"> <a class="btn btn-ghost" href="/vram-studio/blog">← 返回笔记列表</a> </div> </div> </section>  </main> <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button> <footer> <div class="wrap footer-inner"> <span>© 2026 创客智造 · 托管于 GitHub Pages</span> <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span> </div> </footer>  <script type="module">function l(){const n=document.getElementById("nav-links"),o=document.getElementById("nav-toggle");if(n&&o){const t=()=>{n.classList.remove("open"),o.setAttribute("aria-expanded","false")};o.addEventListener("click",()=>{const e=n.classList.toggle("open");o.setAttribute("aria-expanded",e?"true":"false")}),n.addEventListener("click",e=>{e.target.tagName==="A"&&t()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t()}),document.addEventListener("click",e=>{const a=e.target;!n.contains(a)&&!o.contains(a)&&t()}),window.addEventListener("resize",()=>{window.innerWidth>760&&t()})}const i=document.getElementById("progress"),s=document.getElementById("totop");if(!i&&!s)return;let c=!1;const d=()=>{const t=document.documentElement,e=t.scrollHeight-t.clientHeight;i&&(i.style.width=(e>0?t.scrollTop/e*100:0)+"%"),s&&s.classList.toggle("show",t.scrollTop>600),c=!1};window.addEventListener("scroll",()=>{c||(c=!0,requestAnimationFrame(d))},{passive:!0}),d(),s?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}))}l();</script>  <script type="module" src="/vram-studio/_astro/Base.astro_astro_type_script_index_2_lang.BoXglSuJ.js"></script> </body> </html> <script type="module">const r=document.getElementById("post");if(r){r.querySelectorAll("pre").forEach(c=>{const a=c.querySelector("code");if(!a)return;const t=document.createElement("button");t.type="button",t.className="copy-code",t.textContent="复制",t.addEventListener("click",async()=>{const n=a.textContent||"";let o=!1;try{await navigator.clipboard.writeText(n),o=!0}catch{const e=document.createElement("textarea");e.value=n,e.style.position="fixed",e.style.opacity="0",document.body.appendChild(e),e.select(),o=document.execCommand("copy"),e.remove()}t.textContent=o?"已复制":"失败",t.classList.toggle("done",o),setTimeout(()=>{t.textContent="复制",t.classList.remove("done")},1800)}),c.appendChild(t)});const s=document.getElementById("toc");if(s){const c=Array.from(s.querySelectorAll("a[data-h]")),a=c.map(t=>document.getElementById(t.dataset.h)).filter(Boolean);if(a.length){const t=new IntersectionObserver(n=>{n.forEach(o=>{o.isIntersecting&&c.forEach(e=>e.classList.toggle("active",e.dataset.h===o.target.id))})},{rootMargin:"-90px 0px -70% 0px",threshold:0});a.forEach(n=>t.observe(n))}}}</script>
