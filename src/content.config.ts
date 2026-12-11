@@ -9,7 +9,8 @@ const posts = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/posts" }),
   schema: z.object({
     title: z.string(),
-    date: z.coerce.string(),
+    // YAML 会把裸日期解析成 Date，这里统一转回 YYYY-MM-DD 字符串
+    date: z.coerce.date().transform((d) => d.toISOString().slice(0, 10)),
     category: z.string(),
     excerpt: z.string(),
     works: z.array(z.string()).optional(),
