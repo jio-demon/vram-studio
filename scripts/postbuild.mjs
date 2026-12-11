@@ -12,7 +12,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 const DIST = "dist";
-const BASE = "/vram-studio";
+const BASE = "";
+const SITE = "https://makermake.top";
+
+/* 0. CNAME（自定义域名，必须在仓库根目录） */
+fs.writeFileSync(path.join(DIST, "CNAME"), "makermake.top\n");
 
 /* 1. .nojekyll */
 fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
@@ -43,7 +47,7 @@ fs.writeFileSync(path.join(DIST, "post.html"), redirect);
 /* 3. robots.txt */
 fs.writeFileSync(
   path.join(DIST, "robots.txt"),
-  `User-agent: *\nAllow: /\n\nSitemap: https://jio-demon.github.io${BASE}/sitemap-index.xml\n`
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap-index.xml\n`
 );
 
 /* 4. 同步到仓库根目录 */

@@ -34,10 +34,7 @@ const NAV = [
   ["about", "关于"],
 ];
 
-const canonical = new URL(
-  url(Astro.url.pathname.replace(/^\/vram-studio/, "") || "/"),
-  Astro.site
-).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 const year = new Date().getFullYear();
 ---

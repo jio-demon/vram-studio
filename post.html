@@ -7,13 +7,13 @@
 <script>
 (function () {
   var id = new URLSearchParams(location.search).get("id");
-  var base = "/vram-studio";
+  var base = "";
   location.replace(id ? base + "/blog/" + id : base + "/blog");
 })();
 </script>
-<noscript><meta http-equiv="refresh" content="0;url=/vram-studio/blog"></noscript>
+<noscript><meta http-equiv="refresh" content="0;url=/blog"></noscript>
 </head>
 <body style="background:#0f0f11;color:#c4beb4;font-family:system-ui;padding:40px">
-<p>笔记地址已更新，正在跳转… <a style="color:#e0a468" href="/vram-studio/blog">手动前往笔记列表</a></p>
+<p>笔记地址已更新，正在跳转… <a style="color:#e0a468" href="/blog">手动前往笔记列表</a></p>
 </body>
 </html>

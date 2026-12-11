@@ -1,6 +1,6 @@
 # 创客智造 · 个人站点
 
-创客装置 / AI 出片 / 教学沉淀。线上地址：<https://jio-demon.github.io/vram-studio/>
+创客装置 / AI 出片 / 教学沉淀。线上地址：<https://makermake.top/>（GitHub Pages + 自定义域名 CNAME）
 
 技术栈：**Astro 6 静态生成 + GSAP ScrollTrigger**，无服务端。
 
@@ -31,7 +31,7 @@ GitHub Pages 源是 **master 分支根目录**，push 后约 1 分钟自动更�
 本地预览：
 
 ```bash
-npm run dev        # http://localhost:4321/vram-studio/
+npm run dev        # http://localhost:4321/
 ```
 
 ---
@@ -146,8 +146,8 @@ scripts/
 ## 部署要点
 
 - `.nojekyll` 必须保留，否则 Pages 会用 Jekyll 处理，`_astro/` 目录被忽略
-- 站点在子目录 `/vram-studio/` 下，`astro.config.mjs` 的 `base` 已配好
-- Markdown 里的 `/assets/...` 由 `rehype-base` 插件补前缀，组件里用 `url()` 工具
+- `CNAME` 文件（内容 `makermake.top`）由 postbuild 生成，绑定自定义域名，站点部署在根路径（`base: "/"`）
+- Markdown 里的 `/assets/...` 由 `rehype-base` 插件处理，组件里用 `url()` 工具
 - 媒体在 git 里只存一份（根 `assets/`），`public/assets/` 是构建期硬链接，已 gitignore
 
 ---

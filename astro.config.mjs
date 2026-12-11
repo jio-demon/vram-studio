@@ -4,11 +4,11 @@ import sitemap from "@astrojs/sitemap";
 import rehypeVideo from "./src/plugins/rehype-video.mjs";
 import rehypeBase from "./src/plugins/rehype-base.mjs";
 
-const BASE = "/vram-studio";
+const BASE = "/";
 
-// 站点部署在 GitHub Pages 子目录 /vram-studio/ 下
+// 站点绑定自定义域名 makermake.top（CNAME），部署在根路径
 export default defineConfig({
-  site: "https://jio-demon.github.io",
+  site: "https://makermake.top",
   base: BASE,
   outDir: "./dist",
   publicDir: "./public",

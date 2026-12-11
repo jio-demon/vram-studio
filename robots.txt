@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jio-demon.github.io/vram-studio/sitemap-index.xml
+Sitemap: https://makermake.top/sitemap-index.xml
