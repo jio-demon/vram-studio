@@ -1,0 +1,18 @@
+---
+import {minutes, cover, type Note} from '../lib/notes';
+import {postUrl,url,fmtDate} from '../lib/url';
+import Arrow from './Arrow.astro';
+const {post:p} = Astro.props as {post:Note};
+const img=cover(p);
+---
+<a href={postUrl(p.id)} class="note-row" data-c={p.data.category}>
+  <div class="note-thumbnail">
+    {img?<img src={url(img)} alt="" loading="lazy"/>:<span class="mono">{p.data.category}</span>}
+  </div>
+  <div class="note-info">
+    <div class="meta"><span>{p.data.category}</span><time>{fmtDate(p.data.date)}</time><span>{minutes(p)} 分钟</span></div>
+    <h3>{p.data.title}</h3>
+    <p>{p.data.excerpt}</p>
+  </div>
+  <Arrow size={25}/>
+</a>

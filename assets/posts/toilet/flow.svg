@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" font-family="Inter,Arial,Microsoft YaHei,sans-serif" fill="#f4f8ff" font-size="24">
+<title>检测和控制的分支及时限</title>
+<defs>
+ <linearGradient id="back" x2="1" y2="1"><stop stop-color="#0d1a36"/><stop offset="1" stop-color="#0b101d"/></linearGradient>
+ <linearGradient id="metal" x2=".92" y2=".65"><stop stop-color="#8198b9"/><stop offset=".39" stop-color="#f1f8ff"/><stop offset="1" stop-color="#92a5c6"/></linearGradient>
+ <linearGradient id="white" x2=".85" y2=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d9e7fc"/><stop offset="1" stop-color="#7491c3"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#286bfb" stop-opacity=".6"/><stop offset="1" stop-color="#113686" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#4563af" opacity=".22"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#back)"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<text x="46" y="60" fill="#91b7ff" font-size="22">02　一次只处理一条请求</text>
+<g stroke="#80adff" fill="none" stroke-width="2.8"><path d="M160 248H390m-10-7 10 7-10 7m109-22v-91h196m-10-7 10 7-10 7M488 285v70h197m-10-7 10 7-10 7"/></g>
+<g fill="#162848" stroke="#4970a6"><rect x="39" y="198" width="185" height="100" rx="15"/><rect x="391" y="198" width="195" height="100" rx="15"/><rect x="687" y="94" width="276" height="98" rx="15"/><rect x="687" y="305" width="276" height="100" rx="15"/></g>
+<g text-anchor="middle"><text x="132" y="257">按钮请求</text><text x="307" y="226" font-size="19" fill="#a5bfed">最多 24 秒</text><text x="489" y="245">连接并检查</text><text x="489" y="275" font-size="20" fill="#a5bfed">FFA0 / FFA1</text><text x="586" y="122">检测</text><text x="825" y="152">报告可写，断开</text><text x="585" y="337">控制</text><text x="825" y="350">写入一次</text><text x="825" y="383" font-size="20" fill="#a5bfed">等回执最多 4 秒</text></g>
+<text x="46" y="459" font-size="21" fill="#afc1e5">连接阶段最多重连一次。提交后不自动重发，结果不明时先看现场。</text>
+</svg>

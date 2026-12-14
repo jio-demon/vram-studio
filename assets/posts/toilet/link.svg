@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 385" width="1000" height="385" font-family="Inter,Arial,Microsoft YaHei,sans-serif" fill="#f4f8ff" font-size="24">
+<title>Home Assistant 通过 Wi-Fi 连接 ESP32，ESP32 通过 BLE 控制马桶</title>
+<defs>
+ <linearGradient id="back" x2="1" y2="1"><stop stop-color="#0d1a36"/><stop offset="1" stop-color="#0b101d"/></linearGradient>
+ <linearGradient id="metal" x2=".92" y2=".65"><stop stop-color="#8198b9"/><stop offset=".39" stop-color="#f1f8ff"/><stop offset="1" stop-color="#92a5c6"/></linearGradient>
+ <linearGradient id="white" x2=".85" y2=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d9e7fc"/><stop offset="1" stop-color="#7491c3"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#286bfb" stop-opacity=".6"/><stop offset="1" stop-color="#113686" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#4563af" opacity=".22"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#back)"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<text x="47" y="62" fill="#91b7ff" font-size="22" letter-spacing="2">01　控制路径</text>
+<g fill="#182e57" stroke="#5282da" stroke-width="2">
+<rect x="40" y="114" width="220" height="147" rx="14"/><rect x="390" y="114" width="220" height="147" rx="14"/><rect x="740" y="114" width="220" height="147" rx="14"/>
+<path d="M260 188h126l-10-7m10 7-10 7M610 188h126l-10-7m10 7-10 7" fill="none" stroke="#8fbcff" stroke-width="3"/></g>
+<g text-anchor="middle"><g font-weight="bold">
+<text x="150" y="180">Home Assistant</text><text x="500" y="180">ESP32</text><text x="850" y="180">智能马桶</text></g>
+<g fill="#a9c5ef" font-size="21"><text x="150" y="218">面板与按钮</text><text x="500" y="218">ESPHome 网关</text><text x="850" y="218">蓝牙外设</text><text x="325" y="166">Wi-Fi</text><text x="675" y="166">BLE</text></g></g>
+<path d="M850 263v48H150v-39m0 0-7 9m7-9 7 9" fill="none" stroke="#86abec" stroke-dasharray="6 6" stroke-width="2"/>
+<text x="500" y="353" text-anchor="middle" fill="#b5ccf7" font-size="22">回传写入结果，无法回读盖板的实际位置</text>
+</svg>

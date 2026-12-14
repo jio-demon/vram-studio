@@ -1,90 +1,69 @@
 ---
-/**
- * 笔记列表 —— 17 篇，按分类筛选
- */
-import Base from "../../layouts/Base.astro";
-import site from "../../data/site.json";
-import { getCollection } from "astro:content";
-import { url, fmtDate } from "../../lib/url";
-
-const posts = (await getCollection("posts")).sort((a, b) =>
-  a.data.date < b.data.date ? 1 : -1
-);
-
-const categories = [...new Set(posts.map((p) => p.data.category))];
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+import {notes,minutes,cover} from '../../lib/notes';
+import {postUrl,url,fmtDate} from '../../lib/url';
+import NoteRow from '../../components/NoteRow.astro';
+import Arrow from '../../components/Arrow.astro';
+const posts=await notes();
+const categories=[...new Set(posts.map(p=>p.data.category))];
+const first=posts.find(p=>p.data.featured) || posts[0];
+const image=cover(first);
 ---
-
-<Base
-  title={`笔记 · ${site.name}`}
-  description="创客硬件与本地 AI 出片的实战记录：无障碍装置、医疗康复、边缘视觉、教学沉淀、ComfyUI 工作流与踩坑手记。"
-  active="blog"
->
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head" data-reveal>
-        <h2>折腾笔记</h2>
-        <span class="count" id="count">{posts.length} 篇</span>
-      </div>
-
-      <div class="filters" role="group" aria-label="按分类筛选">
-        <button class="chip active" data-c="all" type="button" aria-pressed="true">全部</button>
-        {
-          categories.map((c) => (
-            <button class="chip" data-c={c} type="button" aria-pressed="false">
-              {c}
-            </button>
-          ))
-        }
-      </div>
-
-      <div class="post-list" id="posts">
-        {
-          posts.map((p) => (
-            <a
-              class="post-item"
-              href={url(`/blog/${p.id}`)}
-              data-c={p.data.category}
-              data-reveal
-            >
-              <span class="post-date">{fmtDate(p.data.date)}</span>
-              <span class="post-main">
-                <span class="post-title">{p.data.title}</span>
-                <span class="tag">{p.data.category}</span>
-                <div class="post-excerpt">{p.data.excerpt}</div>
-              </span>
-            </a>
-          ))
-        }
-      </div>
-      <div class="empty" id="empty" hidden>这个分类下还没有文章</div>
+<Base active="blog" title={`笔记 · ${site.name}`} description="创客硬件、智能家居、教学和本地 AI 出片的实战记录。">
+  <section class="wrap block">
+    <div class="block-head"><div><span class="kicker">FIELD NOTES</span><h1>折腾笔记</h1></div>
+      <div class="tools">
+      <select id="category" aria-label="笔记分类"><option value="all">全部分类</option>{categories.map(c=><option value={c}>{c}</option>)}</select>
+      <label class="search"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input id="query" type="search" placeholder="搜索笔记" aria-label="搜索笔记标题、分类或摘要"/>
+      </label></div>
     </div>
+    <div class="filters note-categories" role="group" aria-label="按分类筛选">
+      {['全部',...categories].map((c,i)=><button class:list={['chip',{active:i===0}]} data-c={i?c:'all'} aria-pressed={i===0?'true':'false'}>{c}</button>)}
+    </div>
+    <div class="note-count mono" role="status" id="count">{posts.length} 篇</div>
+    <div id="posts">
+      <a class="lead-note" href={postUrl(first.id)} data-c={first.data.category}>
+        {image && <img src={url(image)} alt={first.data.title}/>}
+        <div class="note-info">
+          <div class="meta"><span>{first.data.category}</span><time>{fmtDate(first.data.date)}</time><span>{minutes(first)} 分钟</span></div>
+          <h2>{first.data.title}</h2>
+          <p>{first.data.excerpt}</p>
+          <span class="text-link">阅读笔记 <Arrow/></span>
+        </div>
+      </a>
+      {posts.filter(p=>p.id!==first.id).map(p=><NoteRow post={p}/>)}
+    </div>
+    <div id="empty" hidden>没有匹配的笔记。<button class="text-link" id="reset">清除筛选</button></div>
   </section>
 </Base>
-
 <script>
-  const list = document.getElementById("posts");
-  const count = document.getElementById("count");
-  const empty = document.getElementById("empty");
-  const chips = Array.from(
-    document.querySelectorAll<HTMLButtonElement>(".filters .chip")
-  );
-
-  chips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      chips.forEach((c) => {
-        const on = c === chip;
-        c.classList.toggle("active", on);
-        c.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      const key = chip.dataset.c!;
-      let shown = 0;
-      for (const item of Array.from(list!.children) as HTMLElement[]) {
-        const match = key === "all" || item.dataset.c === key;
-        item.hidden = !match;
-        if (match) shown++;
-      }
-      if (count) count.textContent = `${shown} 篇`;
-      if (empty) empty.hidden = shown > 0;
-    });
-  });
+ const q=document.querySelector<HTMLInputElement>('#query')!;
+ const select=document.querySelector<HTMLSelectElement>('#category')!;
+ const chips=document.querySelectorAll<HTMLButtonElement>('.filters button');
+ const rows=Array.from(document.querySelectorAll<HTMLElement>('#posts [data-c]')).map(el=>({
+   el, text:el.querySelector('.note-info')!.textContent!.toLowerCase()
+ }));
+ let category='all';
+ function filter(){
+   const words=q.value.trim().toLowerCase().split(/\s+/);
+   let count=0;
+   for(const {el,text} of rows){
+     el.hidden=!(category==='all'||category===el.dataset.c)||!words.every(word=>text.includes(word));
+     if (!el.hidden)count++;
+   }
+   document.getElementById('count')!.textContent=count+' 篇';
+   document.getElementById('empty')!.hidden=count>0;
+ }
+ chips.forEach(c=>c.onclick=()=>{
+   category=c.dataset.c!;
+   select.value=category;
+   chips.forEach(b=>{b.setAttribute('aria-pressed',String(b===c));b.classList.toggle('active',b===c)});
+   filter();
+ });
+ select.onchange=()=>Array.from(chips).find(c=>c.dataset.c===select.value)?.click();
+ q.oninput=filter;
+ document.getElementById('reset')!.onclick=()=>{q.value='';chips[0].click();q.focus()};
+ filter();
 </script>

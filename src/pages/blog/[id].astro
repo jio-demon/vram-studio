@@ -38,7 +38,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
 // 分享卡用正文第一张图，没有就退回站点默认
 const firstImg = (post.body || "").match(/!\[[^\]]*\]\(([^)]+\.(?:jpg|webp|png))\)/);
-const ogImage = firstImg ? firstImg[1] : "/assets/works/m1.jpg";
+const ogImage = post.data.cover || firstImg?.[1] || "/assets/works/m1.jpg";
 ---
 
 <Base
@@ -48,17 +48,20 @@ const ogImage = firstImg ? firstImg[1] : "/assets/works/m1.jpg";
   ogImage={ogImage}
   modal={related.length > 0}
 >
-  <section class="block">
+  <section class="block article">
     <div class="wrap">
       <div class="post-layout">
         <article class="prose" id="post">
+          <a href={url('/blog')} class="back">← 折腾笔记</a>
           <div class="post-meta-bar">
             <span>{fmtDate(post.data.date)}</span>
             <span class="tag" style="margin-left:0">{post.data.category}</span>
             <span>约 {mins} 分钟读完</span>
           </div>
           <h1>{post.data.title}</h1>
-          <Content />
+          {post.data.cover && <img class="post-cover" src={url(post.data.cover)} alt={post.data.title}/>}
+          {toc.length>0 && <details class="mobile-toc"><summary>本文目录</summary>{toc.map(h=><a href={`#${h.slug}`}>{h.text}</a>)}</details>}
+          <div class="article-body"><Content /></div>
 
           {
             related.length > 0 && (
@@ -111,11 +114,12 @@ const ogImage = firstImg ? firstImg[1] : "/assets/works/m1.jpg";
         }
       </div>
 
-      <div style="margin-top:var(--sp-12)">
+      <div style="margin-top:48px">
         <a class="btn btn-ghost" href={url("/blog")}>← 返回笔记列表</a>
       </div>
     </div>
   </section>
+  <dialog id="lightbox" aria-label="大图预览"><button type="button" aria-label="关闭图片">×</button><img alt=""/></dialog>
 </Base>
 
 <script>
@@ -125,6 +129,29 @@ const ogImage = firstImg ? firstImg[1] : "/assets/works/m1.jpg";
    */
   const prose = document.getElementById("post");
   if (prose) {
+    const dialog=document.querySelector<HTMLDialogElement>('#lightbox')!;
+    const image=dialog.querySelector('img')!;
+    image.tabIndex=0;
+    image.setAttribute('role','button');
+    image.setAttribute('aria-label','切换图片缩放');
+    const zoom=(active:boolean)=>{
+      dialog.classList.toggle('zoomed',active);
+      image.setAttribute('aria-pressed',String(active));
+      dialog.scrollTo(0,0);
+    };
+    dialog.addEventListener('click',event=>{
+      if(event.target===image) zoom(!dialog.classList.contains('zoomed'));
+      else dialog.close();
+    });
+    image.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();image.click()}};
+    dialog.addEventListener('close',()=>zoom(false));
+    prose.querySelectorAll<HTMLImageElement>('.article-body img,.post-cover').forEach(img=>{
+      if(img.closest('a'))return;
+      img.tabIndex=0;img.setAttribute('role','button');
+      img.setAttribute('aria-label','放大图片 '+img.alt);
+      img.onclick=()=>{image.src=img.currentSrc||img.src;image.alt=img.alt;dialog.showModal()};
+      img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
+    });
     // Shiki 输出的 <pre> 外面包一层，放复制按钮
     prose.querySelectorAll("pre").forEach((pre) => {
       const code = pre.querySelector("code");

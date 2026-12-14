@@ -9,10 +9,12 @@ export function mountChrome(): void {
   if (nav && toggle) {
     const close = () => {
       nav.classList.remove("open");
+      toggle.setAttribute("aria-label","打开菜单");
       toggle.setAttribute("aria-expanded", "false");
     };
     toggle.addEventListener("click", () => {
       const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-label",open?"关闭菜单":"打开菜单");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
     nav.addEventListener("click", (e) => {
@@ -57,6 +59,6 @@ export function mountChrome(): void {
   );
   update();
   totop?.addEventListener("click", () =>
-    window.scrollTo({ top: 0, behavior: "smooth" })
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth" })
   );
 }

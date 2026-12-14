@@ -1,0 +1,58 @@
+---
+import works from '../data/works.json';
+import {url} from '../lib/url';
+import Arrow from './Arrow.astro';
+const pairs = [['m6','w1'],['m10','w5'],['m5','w10']].map(pair=>pair.map(id=>works.find(w=>w.id===id)!));
+---
+<section class="showcase" aria-label="硬件与 AI 作品对照展">
+  <div class="frame">
+    {pairs.map((pair,i)=>
+      <div class="pair" hidden={i!==0}>
+        {pair.map((w,j)=>(
+          <button type="button" class="panel" data-id={w.id} aria-label={`查看作品：${w.title}`} aria-haspopup="dialog">
+            <img src={url(w.id==='m10'?'/assets/refs/piano-b.jpg':w.file)} alt={w.title} loading={i?'lazy':'eager'} fetchpriority={i?'auto':'high'} />
+            <span class="legend"><span class="mono">{j?'AI VISUAL':'HARDWARE'}</span><strong>{w.title}</strong></span>
+            <span class="panel-arrow"><Arrow size={21}/></span>
+          </button>
+        ))}
+      </div>)}
+    <div class="seam">
+      <span aria-hidden="true"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l-5 5 5 5m8-10 5 5-5 5"/></svg></span>
+    </div>
+    <input type="range" id="split" aria-label="调节装置与 AI 影像的画幅比例" min="28" max="72" value="50"/>
+  </div>
+  <div class="pair-controls">
+    <span class="mono" aria-live="polite" aria-atomic="true"><b id="pair-no">01</b> / 0{pairs.length}</span>
+    <div class="tracks">{pairs.map((_,i)=><button type="button" aria-label={`第 ${i+1} 组作品`} aria-current={i===0?'true':'false'}></button>)}</div>
+    <button class="round" id="pair-prev" aria-label="上一组作品"><Arrow dir="left"/></button>
+    <button class="round" id="pair-next" aria-label="下一组作品"><Arrow dir="right"/></button>
+  </div>
+</section>
+<script>
+  const frame=document.querySelector<HTMLElement>('.frame')!;
+  const range=document.querySelector<HTMLInputElement>('#split')!;
+  const pairs=Array.from(frame.querySelectorAll<HTMLElement>('.pair'));
+  const tabs=document.querySelectorAll<HTMLButtonElement>('.tracks button');
+  let current=0;
+  const split=()=>{
+    frame.style.setProperty('--split',range.value+'%');
+    frame.classList.toggle('tight-left',Number(range.value)<43);
+    frame.classList.toggle('tight-right',Number(range.value)>57);
+    range.setAttribute('aria-valuetext',`硬件 ${range.value}%，AI ${100-Number(range.value)}%`);
+  };
+  range.addEventListener('input',split);
+  range.addEventListener('dblclick',()=>{range.value='50';split()});
+  split();
+  function change(next:number){
+    current=(next+pairs.length)%pairs.length;
+    range.value='50';split();
+    pairs.forEach((p,n)=>{
+      p.hidden=n!==current;
+      tabs[n].setAttribute('aria-current',String(n===current));
+    });
+    document.getElementById('pair-no')!.textContent=String(current+1).padStart(2,'0');
+  }
+  tabs.forEach((t,i)=>t.addEventListener('click',()=>change(i)));
+  document.getElementById('pair-next')!.onclick=()=>change(current+1);
+  document.getElementById('pair-prev')!.onclick=()=>change(current-1);
+</script>

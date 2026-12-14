@@ -128,7 +128,7 @@ function render(w: Work): string {
     <div class="modal-media">${media}</div>
     <div class="modal-info">
       <h3 id="modal-title">${esc(w.title)}</h3>
-      <div class="card-meta modal-sub">${fmtDate(w.date)}${w.model ? " · " + esc(w.model) : ""}</div>
+      <div class="card-meta modal-sub">${fmtDate(w.date)}${w.model ? " · " + esc(w.model) : ""} <button type="button" class="btn-copy" id="copy-work" aria-live="polite">复制作品链接</button></div>
       ${tags ? `<div class="modal-tags">${tags}</div>` : ""}
 
       ${
@@ -173,9 +173,20 @@ function open(id: string): void {
   }
 
   body.innerHTML = render(w);
+  box.scrollTop = 0;
+  body.scrollTop = 0;
+  box.setAttribute('aria-hidden','false');
   box.classList.add("open");
   document.body.style.overflow = "hidden";
   $(".modal-close")?.focus({ preventScroll: true });
+
+  const share = $<HTMLButtonElement>("#copy-work")!;
+  share.onclick = async () => {
+    const link = new URL(url("/works"), location.origin);
+    link.searchParams.set("work", w.id);
+    share.textContent = await copyText(link.href) ? "已复制链接" : "复制失败";
+    setTimeout(() => { share.textContent = "复制作品链接"; }, 1800);
+  };
 
   const copyBtn = $<HTMLButtonElement>("#copy-prompt");
   copyBtn?.addEventListener("click", async () => {
@@ -195,7 +206,13 @@ function open(id: string): void {
 function close(): void {
   const box = $("#modal");
   if (!box?.classList.contains("open")) return;
+  if (new URLSearchParams(location.search).has("work")) {
+    const current = new URL(location.href);
+    current.searchParams.delete("work");
+    history.replaceState(history.state, "", current);
+  }
   box.classList.remove("open");
+  box.setAttribute("aria-hidden","true");
   document.body.style.overflow = "";
   $("#modal-body")!.innerHTML = "";
   lastFocused?.focus({ preventScroll: true });
@@ -233,31 +250,23 @@ export function mountModal(works: Work[]): void {
   WORKS = works;
   list = works;
 
-  // 事件委托：卡片由服务端渲染，筛选后也不需重新绑定
-  document.addEventListener("click", (e) => {
-    const card = (e.target as HTMLElement).closest<HTMLElement>(".card[data-id]");
-    if (card) {
-      // 当前可见的卡片构成切换序列
-      const visible = Array.from(
-        document.querySelectorAll<HTMLElement>(".card[data-id]")
-      )
-        .map((c) => WORKS.find((w) => w.id === c.dataset.id))
-        .filter(Boolean) as Work[];
-      if (visible.length) list = visible;
-      open(card.dataset.id!);
-    }
+  function select(card:HTMLElement) {
+    const group=card.closest('.pair, .grid');
+    const cards=group?.querySelectorAll<HTMLElement>('[data-id]:not([hidden])') || [];
+    list=Array.from(cards).map(c=>WORKS.find(w=>w.id===c.dataset.id)).filter(Boolean) as Work[];
+    open(card.dataset.id!);
+  }
+  document.addEventListener('click',e=>{
+    const card=(e.target as Element).closest<HTMLElement>('.card[data-id],.panel[data-id]');
+    if(card)select(card);
   });
-
   document.addEventListener("keydown", (e) => {
-    const card = (e.target as HTMLElement).closest?.<HTMLElement>(".card[data-id]");
-    if (card && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      open(card.dataset.id!);
-      return;
-    }
+    const card=(e.target as Element).closest?.<HTMLElement>('.card[data-id]');
+    if(card && (e.key==='Enter'||e.key===' ')){e.preventDefault();select(card);return;}
     const box = $("#modal");
     if (!box?.classList.contains("open")) return;
     if (e.key === "Escape") close();
+    if (e.target instanceof HTMLVideoElement) return;
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
     trap(e);
@@ -269,6 +278,17 @@ export function mountModal(works: Work[]): void {
     if (t === box || t.classList.contains("modal-close")) close();
   });
 
+  let touch:Touch | undefined;
+  box?.addEventListener('touchstart',(e)=>{
+    touch=e.touches.length===1 && (e.target as Element).closest('.modal-media img') ? e.touches[0] : undefined;
+  },{passive:true});
+  box?.addEventListener('touchend',(e)=>{
+    if (!touch) return;
+    const dx=e.changedTouches[0].clientX-touch.clientX;
+    const dy=e.changedTouches[0].clientY-touch.clientY;
+    if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*2) step(dx>0?-1:1);
+    touch=undefined;
+  },{passive:true});
   // 支持 ?work=m1 直达（分享单件作品时用）
   const wanted = new URLSearchParams(location.search).get("work");
   if (wanted) open(wanted);

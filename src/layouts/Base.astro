@@ -5,7 +5,7 @@
  */
 import "../styles/site.css";
 import site from "../data/site.json";
-import works from "../data/works.json";
+import Arrow from "../components/Arrow.astro";
 import { url } from "../lib/url";
 
 interface Props {
@@ -46,11 +46,11 @@ const year = new Date().getFullYear();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0f0f11" />
+    <meta name="theme-color" content="#090a0c" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={Astro.url.pathname.startsWith('/blog/')?'article':'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL(url(ogImage), Astro.site).href} />
@@ -64,10 +64,7 @@ const year = new Date().getFullYear();
       type="font/woff2"
       crossorigin
     />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0a468'/%3E%3Crect x='13' y='8' width='6' height='16' rx='2' fill='%231c1206'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href={url('/mark.svg')} />
   </head>
   <body>
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -75,8 +72,7 @@ const year = new Date().getFullYear();
     <header class="nav">
       <div class="wrap nav-inner">
         <a class="brand" href={url("/")}>
-          <span class="brand-mark" aria-hidden="true"></span>
-          <span>{site.name}</span>
+          <img src={url('/mark.svg')} width="46" height="32" alt=""/><span>{site.name}</span>
         </a>
         <nav class="nav-links" id="nav-links" aria-label="主导航">
           {
@@ -91,6 +87,7 @@ const year = new Date().getFullYear();
             })
           }
         </nav>
+        <a class="contact" href={site.links.find(l=>l.url.startsWith('mailto:'))?.url}>联系我 <Arrow size={17}/></a>
         <button
           class="nav-toggle"
           id="nav-toggle"
@@ -104,7 +101,7 @@ const year = new Date().getFullYear();
       </div>
     </header>
 
-    <div class="progress" id="progress" aria-hidden="true"></div>
+    {Astro.url.pathname.startsWith('/blog/') && <div class="progress" id="progress" aria-hidden="true"></div>}
 
     <main id="main">
       <slot />
@@ -112,10 +109,12 @@ const year = new Date().getFullYear();
 
     <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button>
 
-    <footer>
-      <div class="wrap footer-inner">
-        <span>© {year} {site.name} · 托管于 GitHub Pages</span>
-        <span class="footer-meta">Arduino · K210 · ComfyUI · GSAP</span>
+    <footer id="contact">
+      <div class="wrap">
+        <div class="foot-head"><a href={url('/about')} class="foot-brand"><img src={url('/mark.svg')} width="56" height="38" alt=""/>MakerMake</a>
+          <div class="links">{site.links.map(l=><a href={l.url} target={l.url.startsWith('http')?'_blank':undefined} rel="noopener">{l.label}<Arrow size={16}/></a>)}</div>
+        </div>
+        <div class="footer-line"><span>© {year} {site.name} · MakerMake</span><span class="mono">HARDWARE / AI VISUALS / NOTES</span></div>
       </div>
     </footer>
 
@@ -126,7 +125,7 @@ const year = new Date().getFullYear();
           id="modal"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="modal-title"
+          aria-labelledby="modal-title" aria-hidden="true"
         >
           <button class="modal-close" type="button" aria-label="关闭">
             ×

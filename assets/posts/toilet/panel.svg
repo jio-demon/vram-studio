@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 630" width="1000" height="630" font-family="Inter,Arial,Microsoft YaHei,sans-serif" fill="#f4f8ff" font-size="24">
+<title>单卡布局示意，显示广播信号、上次检测、遥控结果及五个按钮</title>
+<defs>
+ <linearGradient id="back" x2="1" y2="1"><stop stop-color="#0d1a36"/><stop offset="1" stop-color="#0b101d"/></linearGradient>
+ <linearGradient id="metal" x2=".92" y2=".65"><stop stop-color="#8198b9"/><stop offset=".39" stop-color="#f1f8ff"/><stop offset="1" stop-color="#92a5c6"/></linearGradient>
+ <linearGradient id="white" x2=".85" y2=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d9e7fc"/><stop offset="1" stop-color="#7491c3"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#286bfb" stop-opacity=".6"/><stop offset="1" stop-color="#113686" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#4563af" opacity=".22"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#back)"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<rect x="147" y="42" width="706" height="547" rx="29" fill="#f8faff"/>
+<text x="190" y="106" fill="#223049" font-size="32" font-weight="bold">智能马桶</text>
+<text x="809" y="102" fill="#607087" text-anchor="end" font-size="20">Home Assistant · 示例</text>
+<text x="190" y="166" fill="#324158">马桶广播信号</text><text x="809" y="166" text-anchor="end" fill="#234d93">−76 dBm</text><text x="190" y="219" fill="#324158">遥控结果</text><text x="809" y="219" text-anchor="end" fill="#234d93">等待操作</text><text x="190" y="272" fill="#324158">上次蓝牙检测</text><text x="809" y="272" text-anchor="end" fill="#234d93">FFA0/FFA1 W</text>
+<g transform="translate(187 306)"><rect width="146" height="126" fill="#eaf0fa" rx="16"/><g transform="translate(73 42)" stroke="#be7805" stroke-width="4" stroke-linejoin="round" fill="none"><path d="M1-20a20 20 0 1 0 17 29A18 18 0 0 1 1-20Z"/></g><text text-anchor="middle" x="73" y="100" fill="#223049">夜灯</text></g><g transform="translate(347 306)"><rect width="146" height="126" fill="#eaf0fa" rx="16"/><g transform="translate(73 42)" stroke="#097b7f" stroke-width="4" stroke-linejoin="round" fill="none"><path d="M-20 0h40c0 19-26 19-35 9l-5-9M-17-6l15-17"/></g><text text-anchor="middle" x="73" y="100" fill="#223049">翻盖</text></g><g transform="translate(507 306)"><rect width="146" height="126" fill="#eaf0fa" rx="16"/><g transform="translate(73 42)" stroke="#247bec" stroke-width="4" stroke-linejoin="round" fill="none"><path d="M0-22Q-30 16 0 18 30 16 0-22Z"/></g><text text-anchor="middle" x="73" y="100" fill="#223049">冲水</text></g><g transform="translate(667 306)"><rect width="146" height="126" fill="#eaf0fa" rx="16"/><g transform="translate(73 42)" stroke="#d7393b" stroke-width="4" stroke-linejoin="round" fill="none"><circle r="18"/><rect width="11" height="11" x="-5.5" y="-5.5"/></g><text text-anchor="middle" x="73" y="100" fill="#223049">停止</text></g>
+<rect x="187" y="456" width="626" height="62" rx="14" fill="#dceaff"/><text x="500" y="496" text-anchor="middle" fill="#1459bc">检测蓝牙</text>
+<text x="500" y="560" text-anchor="middle" font-size="19" fill="#525d73">翻盖和冲水需确认　·　紧急时用机身按键</text>
+</svg>

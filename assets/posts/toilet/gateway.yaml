@@ -1,0 +1,248 @@
+# ESPHome 2026.4.5 / ESP32。先在 secrets.yaml 设置 wifi_ssid、wifi_password、toilet_api_key、toilet_ota_password、toilet_mac。
+# 仅用于本人已确认协议的设备。先检测，勿把 GATT 回执视作动作完成。
+esphome:
+  name: toilet-ble
+  compile_process_limit: 2
+  friendly_name: "零度马桶网关"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret toilet_api_key
+
+ota:
+  - platform: esphome
+    password: !secret toilet_ota_password
+
+# 从这里开始可直接追加至新建的普通 ESP32 节点，勿重复已有的同名顶层键。
+esp32_ble_tracker:
+  scan_parameters:
+    active: false
+
+sensor:
+  - platform: ble_rssi
+    mac_address: !secret toilet_mac
+    name: "马桶广播信号"
+    filters:
+      - throttle: 5s
+      - timeout: 60s
+
+text_sensor:
+  - platform: template
+    id: toilet_probe_result
+    name: "上次蓝牙检测"
+    update_interval: never
+  - platform: template
+    id: command_result
+    name: "遥控结果"
+    icon: mdi:message-check-outline
+    update_interval: never
+
+globals:
+  # 0 空闲，255 只检测。断电、重启不保留任何请求。
+  - id: request_code
+    type: uint8_t
+    restore_value: false
+    initial_value: '0'
+
+ble_client:
+  - mac_address: !secret toilet_mac
+    id: toilet_ble
+    auto_connect: false
+
+# 不排队。忙碌时忽略重复点击，停止可以取代尚未发出的指令。
+button:
+  - platform: template
+    name: "01 夜灯"
+    icon: mdi:lightbulb-night-outline
+    on_press:
+      - lambda: 'if (id(request_code) == 0) id(request_code) = 15;'
+  - platform: template
+    name: "02 翻盖"
+    icon: mdi:toilet
+    on_press:
+      - lambda: 'if (id(request_code) == 0) id(request_code) = 5;'
+  - platform: template
+    name: "03 冲水"
+    icon: mdi:water
+    on_press:
+      - lambda: 'if (id(request_code) == 0) id(request_code) = 7;'
+  - platform: template
+    name: "04 停止"
+    icon: mdi:stop-circle-outline
+    on_press:
+      - lambda: 'id(request_code) = 9;'
+  - platform: template
+    name: "检测马桶蓝牙"
+    icon: mdi:bluetooth-connect
+    on_press:
+      - script.execute: toilet_probe
+
+script:
+  - id: toilet_probe
+    mode: single
+    then:
+      - lambda: 'if (id(request_code) == 0) id(request_code) = 255;'
+
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          // ESPHome 2026.4.5。服务发现结束时保存句柄，不能留存会被释放的特征指针。
+          struct Remote : public esphome::ble_client::BLEClientNode {
+            using State = esphome::esp32_ble_tracker::ClientState;
+            enum Phase { REST, WAIT_IDLE, OPENING, READY, WRITING, FINISH };
+            Phase phase = REST;
+            uint8_t active = 0, attempts = 0;
+            uint16_t handle = 0, connection = 0;
+            uint32_t started = 0, changed = 0;
+            int ack = -1;
+            bool found = false, bound = false;
+            uint8_t frame[8] = {};
+
+            void gattc_event_handler(esp_gattc_cb_event_t ev, esp_gatt_if_t,
+                                     esp_ble_gattc_cb_param_t *p) override {
+              if (ev == ESP_GATTC_SEARCH_CMPL_EVT) {
+                node_state = State::ESTABLISHED;
+                if (phase != OPENING || p->search_cmpl.status != ESP_GATT_OK) return;
+                auto *ch = parent()->get_characteristic(0xFFA0, 0xFFA1);
+                handle = ch && (ch->properties & ESP_GATT_CHAR_PROP_BIT_WRITE) ? ch->handle : 0;
+                connection = parent()->get_conn_id();
+                found = true;
+              } else if (ev == ESP_GATTC_WRITE_CHAR_EVT && phase == WRITING &&
+                         p->write.conn_id == connection && p->write.handle == handle) {
+                ack = p->write.status;
+              }
+            }
+
+            const char *label() const {
+              switch (active) {
+                case 15: return "夜灯";
+                case 5: return "翻盖";
+                case 7: return "冲水";
+                case 9: return "停止";
+                default: return "检测";
+              }
+            }
+
+            void tick(uint8_t &request, esphome::text_sensor::TextSensor *result,
+                      esphome::text_sensor::TextSensor *probe) {
+              const uint32_t now = millis();
+              const auto state = parent()->state();
+              const auto show = [&](const char *msg) {
+                if (active == 255) probe->publish_state(msg);
+                else result->publish_state(std::string(label()) + " · " + msg);
+              };
+              const auto finish = [&](const char *msg) {
+                show(msg);
+                phase = FINISH;
+                changed = now;
+              };
+              if (phase == REST) {
+                if (!request) return;
+                active = request;
+                attempts = 0;
+                started = changed = now;
+                phase = WAIT_IDLE;
+                show("正在连接");
+              }
+              // 停止可复用正在建立的连接。已提交的写入等待回执后再处理停止。
+              if (request == 9 && active != 9 && phase != WRITING && phase != FINISH) {
+                if (active == 255) show("检测已取消");
+                active = 9;
+                started = now;
+                show("正在连接");
+              }
+              if (phase == FINISH) {
+                if (now - changed < 650) return;
+                if (state != State::IDLE && state != State::DISCONNECTING) parent()->disconnect();
+                if (request == active) request = 0;
+                active = 0;
+                phase = REST;
+                return;
+              }
+              if (phase == WRITING) {
+                if (ack == ESP_GATT_OK) finish("蓝牙已确认写入");
+                else if (ack >= 0) finish("设备拒绝写入");
+                else if (state != State::ESTABLISHED || now - changed >= 4000)
+                  finish("未收到写入确认，请检查现场");
+                return;
+              }
+              // 首次连接可能在数秒后失败，允许一次重连。总时限防止迟到动作。
+              if (now - started >= 24000) {
+                finish("连接超时，未发送");
+                return;
+              }
+              if (phase == WAIT_IDLE) {
+                if (state != State::IDLE || (attempts && now - changed < 1200)) return;
+                attempts++;
+                found = false;
+                handle = 0;
+                ack = -1;
+                phase = OPENING;
+                changed = now;
+                parent()->connect();
+                return;
+              }
+              if (state == State::IDLE || state == State::DISCONNECTING) {
+                if (attempts >= 2 || now - started > 20500) {
+                  finish("连接失败，未发送");
+                } else {
+                  show("正在重连");
+                  phase = WAIT_IDLE;
+                  changed = now;
+                }
+                return;
+              }
+              if (phase == OPENING) {
+                if (!found || state != State::ESTABLISHED) return;
+                if (!handle) {
+                  finish("未找到可写的 FFA0/FFA1");
+                  return;
+                }
+                if (active == 255) {
+                  finish("FFA0/FFA1 W");
+                  return;
+                }
+                phase = READY;
+                changed = now;
+                show("已连接");
+                return;
+              }
+              if (phase != READY || now - changed < 1000) return;
+              if (state != State::ESTABLISHED || parent()->get_conn_id() != connection ||
+                  !handle || (active != 15 && active != 5 && active != 7 && active != 9)) {
+                finish("连接已变更，未发送");
+                return;
+              }
+              // 微遥控 v16 初始三温：水温 1、风温 0、座温 0。它们不是实测值。
+              frame[0] = 0xAA; frame[1] = 8; frame[2] = 2; frame[3] = active;
+              frame[4] = 1; frame[5] = 0; frame[6] = 0; frame[7] = 0;
+              for (int n = 0; n < 7; ++n) frame[7] += frame[n];
+              // 提交后不再自动重发，避免重复翻盖或冲水。
+              phase = WRITING;
+              changed = now;
+              show("等待写入确认");
+              auto err = esp_ble_gattc_write_char(parent()->get_gattc_if(), connection, handle,
+                  sizeof(frame), frame, ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NONE);
+              if (err != ESP_OK) finish("写入提交失败");
+            }
+          };
+          static Remote remote;
+          if (!remote.bound) {
+            id(toilet_ble).register_ble_node(&remote);
+            remote.node_state = id(toilet_ble).state();
+            remote.bound = true;
+            id(command_result).publish_state("等待操作");
+          }
+          remote.tick(id(request_code), id(command_result), id(toilet_probe_result));

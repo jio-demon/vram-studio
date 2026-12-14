@@ -1,0 +1,98 @@
+# HA 单卡模板。请全局替换示例实体，包含每个按钮的 target.entity_id。
+type: vertical-stack
+cards:
+- type: entities
+  title: 智能马桶
+  show_header_toggle: false
+  entities:
+  - entity: sensor.example_rssi
+    name: 马桶广播信号
+    icon: mdi:bluetooth
+  - entity: sensor.example_result
+    name: 遥控结果
+  - entity: sensor.example_probe_result
+    name: 上次蓝牙检测
+- type: grid
+  columns: 4
+  square: false
+  cards:
+  - type: button
+    entity: button.example_light
+    name: 夜灯
+    icon: mdi:lightbulb-night-outline
+    icon_height: 26px
+    color: amber
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.example_light
+    hold_action:
+      action: none
+    double_tap_action:
+      action: none
+  - type: button
+    entity: button.example_lid
+    name: 翻盖
+    icon: mdi:toilet
+    icon_height: 26px
+    color: teal
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.example_lid
+      confirmation:
+        text: 请确认盖板周围无人、没有障碍物。现在翻盖吗？
+    hold_action:
+      action: none
+    double_tap_action:
+      action: none
+  - type: button
+    entity: button.example_flush
+    name: 冲水
+    icon: mdi:water
+    icon_height: 26px
+    color: blue
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.example_flush
+      confirmation:
+        text: 确认现在冲水吗？
+    hold_action:
+      action: none
+    double_tap_action:
+      action: none
+  - type: button
+    entity: button.example_stop
+    name: 停止
+    icon: mdi:stop-circle
+    icon_height: 26px
+    color: red
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.example_stop
+    hold_action:
+      action: none
+    double_tap_action:
+      action: none
+- type: button
+  name: 检测蓝牙
+  icon: mdi:connection
+  icon_height: 22px
+  entity: button.example_probe
+  tap_action:
+    action: perform-action
+    perform_action: button.press
+    target:
+      entity_id: button.example_probe
+  hold_action:
+    action: none
+  double_tap_action:
+    action: none
+- type: markdown
+  content: 蓝牙回执只确认写入。动作不明时先看现场，紧急时请用机身按键。

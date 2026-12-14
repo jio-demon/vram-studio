@@ -1,0 +1,6 @@
+---
+const {dir="up", size=20} = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style={`transform: rotate(${({up:-45,down:45,left:180,right:0,below:90} as Record<string,number>)[dir]}deg)`}>
+ <path d="M3 12h17M13 5l7 7-7 7"/>
+</svg>

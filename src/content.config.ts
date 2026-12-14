@@ -13,6 +13,8 @@ const posts = defineCollection({
     date: z.coerce.date().transform((d) => d.toISOString().slice(0, 10)),
     category: z.string(),
     excerpt: z.string(),
+    cover: z.string().optional(),
+    featured: z.boolean().optional(),
     works: z.array(z.string()).optional(),
   }),
 });

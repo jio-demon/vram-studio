@@ -1,114 +1,45 @@
 ---
-/**
- * 首页 —— 单一视觉焦点 + 六件手选代表作
- */
-import Base from "../layouts/Base.astro";
-import WorkCard from "../components/WorkCard.astro";
-import site from "../data/site.json";
-import works from "../data/works.json";
-import { getCollection } from "astro:content";
-import { url, fmtDate } from "../lib/url";
-
-const posts = (await getCollection("posts")).sort((a, b) =>
-  a.data.date < b.data.date ? 1 : -1
-);
-
-// 手选代表作，顺序由 works.json 的 featured 字段决定
-const featured = works
-  .filter((w) => w.featured)
-  .sort((a, b) => a.featured! - b.featured!);
-
-const makerCount = works.filter((w) => w.kind === "maker").length;
-const recent = posts.slice(0, 4);
-const hero = works.find((w) => w.id === "m7")!;
-const float = works.find((w) => w.id === "w1")!;
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import NoteRow from '../components/NoteRow.astro';
+import Diptych from '../components/Diptych.astro';
+import Arrow from '../components/Arrow.astro';
+import {url} from '../lib/url';
+import {notes} from '../lib/notes';
+import works from '../data/works.json';
+import site from '../data/site.json';
+const posts=await notes();
+const selected=works.filter(w=>w.featured).sort((a,b)=>a.featured!-b.featured!);
 ---
-
-<Base
-  title={`${site.name} · 创客装置、AI 出片与教学沉淀`}
-  description={site.intro}
-  active=""
->
-  <section class="hero">
-    <div class="wrap hero-inner">
+<Base title={`${site.name} · 创客装置、AI 出片与教学沉淀`} description={site.intro} ogImage="/assets/works/m6.jpg" modal>
+  <div class="wrap">
+    <section class="hero">
       <div class="hero-copy">
-        <span class="hero-eyebrow">创客装置 · AI 出片 · 教学沉淀</span>
-        <h1>把想法<span class="grad">做成能跑的东西</span></h1>
-        <p class="lead">{site.intro}</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href={url("/works")}>看作品</a>
-          <a class="btn btn-ghost" href={url("/blog")}>读笔记</a>
-        </div>
-        <div class="hero-stats">
-          <div>
-            <div class="stat-num">{works.length}</div>
-            <div class="stat-label">件已发布作品</div>
-          </div>
-          <div>
-            <div class="stat-num">{posts.length}</div>
-            <div class="stat-label">篇技术笔记</div>
-          </div>
-          <div>
-            <div class="stat-num">{makerCount}</div>
-            <div class="stat-label">件创客装置</div>
-          </div>
-        </div>
+        <div class="kicker">MAKERMAKE STUDIO</div>
+        <h1>把想法做成<br/>能跑的东西<span aria-hidden="true">.</span></h1>
+        <p>在工作台上做交互装置，在屏幕里拍 AI 短片。<br class="wide"/>这里记录我的作品、课堂和实验过程。</p>
+        <div class="actions"><a class="btn primary" href={url('/works')}>浏览作品<Arrow dir="up" size={19}/></a>
+          <a class="text-link" href={url('/blog')}>读笔记<Arrow dir="right" size={18}/></a></div>
       </div>
-
-      <div class="hero-art">
-        <div class="art-main">
-          <img
-            src={url(hero.file)}
-            alt="K210 图标识别装置在佛山创客大赛现场"
-            width="1000"
-            height="777"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="art-float">
-          <img
-            src={url(float.file)}
-            alt="雨夜霓虹街角的赛博朋克插画"
-            width="1024"
-            height="1024"
-          />
-        </div>
+      <Diptych/>
+    </section>
+    <section class="home-section" id="selected">
+      <div class="block-head">
+        <h2>精选作品 <span class="mono">SELECTED WORKS</span></h2>
+        <a class="more" href={url('/works')}>全部作品 <Arrow size={18}/></a>
       </div>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head" data-reveal>
-        <h2>精选作品</h2>
-        <a class="more" href={url("/works")}>全部 {works.length} 件 →</a>
+      <div class="grid selected">{selected.map((w,i)=><WorkCard work={w} eager={i<2} index={i}/>)}</div>
+    </section>
+    <section class="home-section">
+      <div class="block-head">
+        <h2>最新笔记 <span class="mono">FIELD NOTES</span></h2>
+        <a class="more" href={url('/blog')}>全部笔记 <Arrow size={18}/></a>
       </div>
-      <div class="grid">
-        {featured.map((w, i) => <WorkCard work={w} index={i} eager />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head" data-reveal>
-        <h2>最近笔记</h2>
-        <a class="more" href={url("/blog")}>全部 {posts.length} 篇 →</a>
-      </div>
-      <div class="post-list">
-        {
-          recent.map((p) => (
-            <a class="post-item" href={url(`/blog/${p.id}`)} data-reveal>
-              <span class="post-date">{fmtDate(p.data.date)}</span>
-              <span class="post-main">
-                <span class="post-title">{p.data.title}</span>
-                <span class="tag">{p.data.category}</span>
-                <div class="post-excerpt">{p.data.excerpt}</div>
-              </span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+      {posts.slice(0,4).map(p=><NoteRow post={p}/>)}
+    </section>
+    <section class="bio home-section" data-reveal>
+      <div><div class="kicker">ABOUT MAKERMAKE</div><h2>从讲台到工作台</h2></div>
+      <div><p>{site.intro}</p><a href={url('/about')} class="text-link">关于我 <Arrow/></a></div>
+    </section>
+  </div>
 </Base>

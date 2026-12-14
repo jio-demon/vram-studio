@@ -2,7 +2,7 @@
 
 创客装置 / AI 出片 / 教学沉淀。线上地址：<https://makermake.top/>（GitHub Pages + 自定义域名 CNAME）
 
-技术栈：**Astro 6 静态生成 + GSAP ScrollTrigger**，无服务端。
+技术栈：**Astro 6 静态生成 + GSAP + IntersectionObserver**，无服务端。
 
 ---
 
@@ -12,20 +12,22 @@
 |---|---|
 | 站点名、简介、社交链接 | `src/data/site.json` |
 | 作品（19 件） | `src/data/works.json` |
-| 笔记正文（17 篇） | `src/content/posts/*.md` |
+| 笔记正文（18 篇） | `src/content/posts/*.md` |
 | 图片视频 | `assets/works/`、`assets/posts/`、`assets/refs/` |
 | 样式 | `src/styles/site.css` |
 | 页面结构 | `src/pages/*.astro`、`src/layouts/Base.astro` |
+
+首页双画幅在 `src/components/Diptych.astro` 配对。笔记可用 `cover` 设置封面、用 `featured: true` 标记精选。智能马桶教程的插图和脱敏模板位于 `assets/posts/toilet/`，请勿将实际密钥或家庭配置复制进此目录。
 
 ### 构建与发布
 
 ```bash
 npm install        # 首次
 npm run build      # 构建 + 把产物铺到仓库根目录
-git add -A && git commit -m "..." && git push
+npm run preview    # 本机预览构建结果，不会发布
 ```
 
-GitHub Pages 源是 **master 分支根目录**，push 后约 1 分钟自动更新。
+确认预览后再单独提交并发布。GitHub Pages 源是 **master 分支根目录**，push 后约 1 分钟自动更新。
 不需要在网页上改任何设置，也不需要 GitHub Actions。
 
 本地预览：

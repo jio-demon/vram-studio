@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="Inter,Arial,Microsoft YaHei,sans-serif" fill="#f4f8ff" font-size="24">
+<title>ESP32 蓝牙网关与智能马桶示意图</title>
+<defs>
+ <linearGradient id="back" x2="1" y2="1"><stop stop-color="#0d1a36"/><stop offset="1" stop-color="#0b101d"/></linearGradient>
+ <linearGradient id="metal" x2=".92" y2=".65"><stop stop-color="#8198b9"/><stop offset=".39" stop-color="#f1f8ff"/><stop offset="1" stop-color="#92a5c6"/></linearGradient>
+ <linearGradient id="white" x2=".85" y2=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d9e7fc"/><stop offset="1" stop-color="#7491c3"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#286bfb" stop-opacity=".6"/><stop offset="1" stop-color="#113686" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" fill="none" stroke="#4563af" opacity=".22"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#back)"/><rect width="100%" height="100%" fill="url(#grid)"/>
+<ellipse cx="300" cy="265" rx="445" ry="350" fill="url(#halo)"/><ellipse cx="740" cy="325" rx="394" ry="308" fill="url(#halo)"/>
+<g fill="#9abaff" font-size="17" letter-spacing="3" font-family="monospace"><text x="44" y="49">MAKERMAKE / FIELD NOTES</text><text x="956" y="49" text-anchor="end">SMART HOME</text></g>
+<g transform="translate(232 267) rotate(-19) skewX(6) translate(-94 -158)"><g stroke-linejoin="round">
+<rect x="3" y="7" width="189" height="326" rx="12" fill="#050918" stroke="#567ac9" stroke-width="2"/>
+<rect width="188" height="324" rx="12" fill="#101e32" stroke="#7eabdc" stroke-width="2"/>
+<circle cx="14" cy="35" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="53.2" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="71.4" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="89.6" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="107.8" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="126" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="144.2" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="162.39999999999998" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="180.6" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="198.79999999999998" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="217" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="235.2" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="253.39999999999998" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="271.6" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="14" cy="289.79999999999995" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="35" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="53.2" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="71.4" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="89.6" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="107.8" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="126" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="144.2" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="162.39999999999998" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="180.6" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="198.79999999999998" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="217" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="235.2" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="253.39999999999998" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="271.6" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/><circle cx="174" cy="289.79999999999995" r="5.3" fill="#142133" stroke="#f7ca81" stroke-width="3"/>
+<g fill="none" stroke="#5172ad" stroke-width="2"><path d="M44 129 V195l31 31v34 M53 156v30l36 36v38 M144 150v45l-28 28v37 M95 201v12l-34 37v37 M141 124l20 23v77l-35 35v30"/></g>
+<rect x="36" y="-8" width="116" height="177" rx="4" fill="#0a1425" stroke="#466290"/>
+<path fill="none" stroke="#f7c56b" stroke-width="3" d="M45 26V0h16v18h17V0h17v18h17V0h17v18h12V0"/>
+<rect x="41" y="33" width="106" height="126" rx="4" fill="url(#metal)"/>
+<g fill="#314265" font-family="monospace" text-anchor="middle"><text x="94" y="78" font-size="19" font-weight="bold">ESP32</text><text x="94" y="94" font-size="10">WROOM-32</text><text x="94" y="133" font-size="14">CE</text></g>
+<g fill="#95b2d9"><path d="M105 200h41v3h-41z"/><path d="M105 206h41v3h-41z"/><path d="M105 212h41v3h-41z"/><path d="M105 218h41v3h-41z"/><path d="M105 224h41v3h-41z"/><path d="M105 230h41v3h-41z"/><path d="M105 236h41v3h-41z"/><path d="M105 242h41v3h-41z"/><rect x="110" y="195" width="31" height="56" rx="3" fill="#050b13"/>
+<rect x="35" y="195" width="41" height="29"/><rect x="46" y="192" width="27" height="34" fill="#040912"/>
+<rect x="32" y="283" width="28" height="25"/><rect x="129" y="283" width="28" height="25"/>
+<circle cx="46" cy="296" r="9" fill="#131925"/><circle cx="143" cy="296" r="9" fill="#131925"/></g>
+<rect x="68" y="282" width="51" height="51" fill="url(#metal)" rx="4"/><rect x="68" y="326" width="51" height="11" rx="5" fill="#080b14" stroke="#b8ceff" stroke-width="3"/>
+<rect x="81" y="173" width="12" height="6" rx="1" fill="#64baff"/>
+</g></g>
+<g transform="translate(614 86) scale(1.08)"><g stroke-linejoin="round">
+<ellipse cx="145" cy="310" rx="136" ry="28" fill="#060b19" opacity=".62"/>
+<path d="M4 121L291 98l-14 100q-4 20-38 38l-15 43q-18 42-102 30L24 265Z" fill="url(#white)" stroke="#bfd2ef" stroke-width="3"/>
+<path d="M4 79l291 11-2 48q0 24-67 50-61 19-113-4L4 135Z" fill="url(#metal)"/>
+<path d="M3 88L87 43q18-10 41-1l137 38c84 33-27 131-146 89L3 132Z" fill="#203357"/>
+<path d="M3 82L87 38q18-10 41-1l137 38c84 33-27 131-146 89L3 127Z" fill="url(#white)"/>
+<path d="M7 80l86-42q15-8 34-2l138 39q42 16 21 45-25 33-106 32L7 101Z" fill="#f1f7ff"/>
+<path d="M6 79l83-45q17-9 37-2l35 12-99 52Z" fill="url(#metal)"/>
+<path d="M61 96l99-51" stroke="#637898" stroke-width="2"/>
+<path d="M27 135l42 14" stroke="#449cff" stroke-width="4"/>
+<path d="M45 128l39 13" stroke="#f3fbff" stroke-width="2"/></g></g>
+<path d="M340 270H685" stroke="#98c8ff" stroke-width="3" stroke-dasharray="6 10"/>
+<g transform="translate(500 270)" fill="#2b6cff" stroke="#92caff"><circle r="64" opacity=".12"/><circle r="48" opacity=".28"/><circle r="35"/><path d="M-12-12 12 11 0 23V-23L12-11-12 12" stroke="white" stroke-width="3.5" stroke-linejoin="round" fill="none"/></g>
+<g font-family="monospace" font-size="18" fill="#a6bde5" text-anchor="middle"><text x="228" y="514">ESP32 / ESPHome</text><text x="500" y="514">BLE</text><text x="766" y="514">SMART TOILET</text></g>
+</svg>
