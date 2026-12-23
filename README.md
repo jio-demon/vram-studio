@@ -13,6 +13,7 @@
 | 站点名、简介、社交链接 | `src/data/site.json` |
 | 作品（19 件） | `src/data/works.json` |
 | 笔记正文（18 篇） | `src/content/posts/*.md` |
+| 认知边界栏目（每日文章、交互与测验） | `src/data/learning.json`（最新一篇放数组首位） |
 | 图片视频 | `assets/works/`、`assets/posts/`、`assets/refs/` |
 | 样式 | `src/styles/site.css` |
 | 页面结构 | `src/pages/*.astro`、`src/layouts/Base.astro` |
