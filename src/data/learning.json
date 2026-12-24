@@ -1,5 +1,95 @@
 [
   {
+    "id": "hysteresis-control",
+    "date": "2026-12-24",
+    "level": 1,
+    "category": "控制原理 × 智能家居",
+    "title": "为什么设备在临界点附近反复横跳？你需要“两条阈值”",
+    "excerpt": "从温控器反复启停出发，理解回差控制：让开启与关闭走两条线，用一点状态记忆换取系统稳定。",
+    "minutes": 8,
+    "demo": "hysteresis",
+    "before": "先别往下看：空调设定 24°C，如果规则只是“高于 24°C 就开，低于 24°C 就关”，传感器在 23.99°C 与 24.01°C 之间来回波动，会发生什么？改成 23°C 开、25°C 关后，24°C 时应该开还是关？",
+    "sections": [
+      {
+        "title": "一条线，为什么会制造反复启停",
+        "paragraphs": [
+          "昨天的识别系统只有一条阈值：过线就报告，不过线就不报告。把同一条规则放到温控器上，就能得到“温度低于 24°C 开加热，高于 24°C 关加热”。它看似精确，却把传感器微小波动直接变成执行器动作。Modelica University 的加热器示例中，这种无回差控制会在目标温度附近不断开关，微小温度变化也会触发动作。[1]",
+          "这在家居自动化里不只是曲线难看：继电器、接触器和压缩机有自己的寿命与最小启停约束，频繁动作还可能让房间里的设备状态不停跳变。问题不在于 24.01°C 比 24°C 热了多少，而在于<strong>控制规则把一次无意义的小波动，当成了一次必须执行的新决定</strong>。"
+        ]
+      },
+      {
+        "title": "回差：开的线与关的线不再重合",
+        "paragraphs": [
+          "解决办法不是把传感器调得更迟钝，而是给控制规则一点“记忆”。例如，温度降到 23°C 才开加热，升到 25°C 才关加热。23–25°C 之间的区域叫回差区或死区；控制器差值就是切换到两个位置所用设定值之间的差。[1][3]",
+          "这时，同样的 24°C 不再唯一决定输出：如果刚才因降到 23°C 开了加热，回到 24°C 时仍继续开；如果刚才因升到 25°C 关了加热，降到 24°C 时仍保持关。<strong>当前输入 + 上一输出状态</strong>，才决定现在做什么。Modelica University 因此强调回差是有状态的，不能只写成仅看当前输入的简单 if 表达式。[1]",
+          "下面先让加热器处于关闭，再把温度往下拖过开启线，然后拖回 24°C。观察输出为何没有立刻恢复关闭；再改变回差宽度，比较两条线的距离。"
+        ]
+      },
+      {
+        "title": "从温度到电压：同一个抗噪结构",
+        "paragraphs": [
+          "比较器也遇到同一问题：单一阈值遇到噪声、信号变化或缓慢移动的信号时，输出会出现不希望的跳变；设置上下两个回差阈值，可以消除这些多余转换。[2] Texas Instruments 的设计例把低阈值设为 1.3V、高阈值设为 1.7V，回差宽度就是 0.4V。[2]",
+          "于是你能把一个抽象结构迁移到多个设备：温控器有“开启温度／关闭温度”，电压比较有“由低到高／由高到低”的跳变点。它们的物理量不同，但都用<strong>分离两条动作边界</strong>换取稳定，而不是一味追求更灵敏。"
+        ]
+      },
+      {
+        "title": "稳定不是免费的：用波动范围换动作次数",
+        "paragraphs": [
+          "回差并不是越大越好。上下边界越宽，小噪声越不容易造成反复切换，但被控制量也会在更大范围内偏离目标；ASHRAE 将数字控制中的误差死区描述为减少设定点附近不必要控制动作的方法。[3] 所以设计时要同时问：允许多大温度波动？执行器最短多久允许再动作？传感器噪声通常多大？",
+          "一个实用起点是：先观察无控制时读数的正常波动，再让回差明显覆盖这段无意义波动，并用真实运行检查温度范围和启停频率。若波动超过舒适或工艺要求，仅靠加大回差就不合适，需要改善传感器、控制方式或执行器。",
+          "今天的模型边界：回差主要解决<strong>边界附近的重复切换</strong>，不等于修复传感器故障，也不保证温度稳定在目标值。热惯性、控制延迟、加热功率过大仍可能造成超调与周期波动；有最短停机时间的压缩机等设备，还需要独立的时间保护，不能只靠双阈值。"
+        ]
+      }
+    ],
+    "transfer": "跨到软件：下载管理器可以低于 20% 才提示“空间不足”，恢复到 35% 才解除提示。反过来想：3D 打印的热床若总在目标温度附近开关，你会优先检查传感器精度，还是控制器有没有回差？",
+    "questions": [
+      {
+        "q": "温控器设为低于 23°C 开启、高于 25°C 关闭。加热器在 22.8°C 刚开启，随后温度升到 24°C，现在应该是什么状态？",
+        "options": [
+          "关闭，因为 24°C 高于目标下限",
+          "继续开启，因为尚未触及 25°C 关闭线",
+          "每秒切换一次，因为 24°C 在两条线之间"
+        ],
+        "answer": 1,
+        "why": "回差区内保持上一输出；只有越过另一条边界才切换。"
+      },
+      {
+        "q": "一个比较器的下阈值为 1.2V，上阈值为 1.8V，回差宽度是多少？",
+        "options": [
+          "0.6V",
+          "1.5V",
+          "3.0V"
+        ],
+        "answer": 0,
+        "why": "回差宽度 = 上阈值 − 下阈值 = 1.8 − 1.2 = 0.6V。"
+      },
+      {
+        "q": "在传感器与执行器不变的情况下，把温控回差从 1°C 扩大到 4°C，最合理的预期是什么？",
+        "options": [
+          "启停一定更频繁，温度更稳定",
+          "任何波动都能彻底消除，温度永远不变",
+          "通常减少边界附近启停，但允许的温度偏差更大"
+        ],
+        "answer": 2,
+        "why": "更宽死区用更大的被控量波动换取更少动作，并不消除热惯性等其他波动来源。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Modelica University · Hysteresis（回差、状态与反复切换）",
+        "url": "https://mbe.modelica.university/behavior/discrete/hysteresis"
+      },
+      {
+        "title": "Texas Instruments · Non-inverting Comparator with Hysteresis Circuit（双阈值抗噪）",
+        "url": "https://www.ti.com/lit/pdf/sboa313"
+      },
+      {
+        "title": "ASHRAE Handbook · Fundamentals of Control（控制器差值与误差死区）",
+        "url": "https://handbook.ashrae.org/Handbooks/F25/SI/F25_Ch07/F25_Ch07_si.aspx"
+      }
+    ]
+  },
+  {
     "id": "signal-detection",
     "date": "2026-12-23",
     "level": 1,
@@ -43,28 +133,52 @@
     "questions": [
       {
         "q": "保持模型不变，把识别阈值调高，最可能发生什么？",
-        "options": ["误报增加、漏报减少", "误报减少、漏报增加", "误报和漏报都归零"],
+        "options": [
+          "误报增加、漏报减少",
+          "误报减少、漏报增加",
+          "误报和漏报都归零"
+        ],
         "answer": 1,
         "why": "更高阈值意味着更少样本被判为目标：非目标更难过线，误报减少；真实目标也更容易被挡住，漏报增加。"
       },
       {
         "q": "两套系统使用同一模型，只是阈值不同。它们的信号分辨能力是否必然不同？",
-        "options": ["是，阈值高性能就好", "不是，分辨能力与判决偏好要分开", "只要准确率不同就无法比较"],
+        "options": [
+          "是，阈值高性能就好",
+          "不是，分辨能力与判决偏好要分开",
+          "只要准确率不同就无法比较"
+        ],
         "answer": 1,
         "why": "阈值改变的是判决偏好，不必然改变输入证据或两类分布之间的距离。"
       },
       {
         "q": "100 个无灯画面中有 8 个被误判为灯，误报率是多少？",
-        "options": ["8%", "12.5%", "无法计算"],
+        "options": [
+          "8%",
+          "12.5%",
+          "无法计算"
+        ],
         "answer": 0,
         "why": "误报率的分母是全部实际无目标样本，因此是 8 / 100 = 8%。"
       }
     ],
     "sources": [
-      {"title":"NYU · Signal Detection Theory（阈值、四种结果及两类错误代价）","url":"https://www.cns.nyu.edu/~david/courses/perception/lecturenotes/sdt/sdt.html"},
-      {"title":"MIT Press · Signal Detection Theory（分辨能力、反应偏差及 d′）","url":"https://oecs.mit.edu/assets/underlay/44c38b39780b3970cb220aabc0981efc1232016610e1406398b0fc2f2111b015.pdf"},
-      {"title":"University at Buffalo · Scaffolding Content（最近发展区与逐步撤除支持）","url":"https://www.buffalo.edu/catt/teach/develop/build/scaffolding.html"},
-      {"title":"Washington University · Retrieval Practice（低风险提取练习）","url":"https://ctl.wustl.edu/resources/using-retrieval-practice-to-increase-student-learning"}
+      {
+        "title": "NYU · Signal Detection Theory（阈值、四种结果及两类错误代价）",
+        "url": "https://www.cns.nyu.edu/~david/courses/perception/lecturenotes/sdt/sdt.html"
+      },
+      {
+        "title": "MIT Press · Signal Detection Theory（分辨能力、反应偏差及 d′）",
+        "url": "https://oecs.mit.edu/assets/underlay/44c38b39780b3970cb220aabc0981efc1232016610e1406398b0fc2f2111b015.pdf"
+      },
+      {
+        "title": "University at Buffalo · Scaffolding Content（最近发展区与逐步撤除支持）",
+        "url": "https://www.buffalo.edu/catt/teach/develop/build/scaffolding.html"
+      },
+      {
+        "title": "Washington University · Retrieval Practice（低风险提取练习）",
+        "url": "https://ctl.wustl.edu/resources/using-retrieval-practice-to-increase-student-learning"
+      }
     ]
   }
 ]
