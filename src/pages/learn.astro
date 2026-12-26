@@ -29,7 +29,7 @@ function render(){
  <section class="prediction"><span class="section-no">01 · 先预测</span><p>${current.before}</p><button id="predictBtn">我想过了，开始探索 →</button></section>
  <div id="study" hidden>
  ${current.sections.map((s,i)=>`<section class="lesson-section"><span class="section-no">0${i+2} · 建立模型</span><h3>${s.title}</h3>${s.paragraphs.map(p=>`<p>${p}</p>`).join('')}</section>${i===1?demo():''}`).join('')}
- <section class="transfer"><span class="section-no">跨学科联想</span><p>${current.transfer}</p><button class="hint-btn" id="hintBtn">给一点支架</button><p id="hint" hidden>${current.demo==='ema'?'先比较两个时刻：84°C 只出现一次，100°C 此后持续出现。EMA 不猜哪一个“真实”，只是让新读数每次都只拉动旧输出的一部分。':current.demo==='hysteresis'?'先别追求完整答案。比较“目标温度没变”与“温度在目标线附近反复穿线”：哪一种情况更可能由规则本身造成？':'先别追求完整答案。比较“凝视前后，摄像头的画面是否变了”与“系统决定弹页的规则是否变了”。'}</p></section>
+ <section class="transfer"><span class="section-no">跨学科联想</span><p>${current.transfer}</p><button class="hint-btn" id="hintBtn">给一点支架</button><p id="hint" hidden>${current.demo==='ema'?'先比较两个时刻：84°C 只出现一次，100°C 此后持续出现。EMA 不猜哪一个“真实”，只是让新读数每次都只拉动旧输出的一部分。':current.demo==='hysteresis'?'先别追求完整答案。比较“目标温度没变”与“温度在目标线附近反复穿线”：哪一种情况更可能由规则本身造成？':current.demo==='windup'?'先别追求完整答案。观察加热头几秒：温度还差得远时，加热器已经全力输出，但积分项还在不停累加。想想：这份“欠账”什么时候才能还完？':'先别追求完整答案。比较“凝视前后，摄像头的画面是否变了”与“系统决定弹页的规则是否变了”。'}</p></section>
  <section class="quiz"><span class="section-no">提取练习 · 不看上文</span><h3>三道题，检查是否真正理解</h3><p class="muted">答完会显示解释；不是考试，答错正好暴露需要补的支架。</p>${current.questions.map((q,i)=>`<fieldset data-q="${i}"><legend>${i+1}. ${q.q}</legend>${q.options.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"><b>${String.fromCharCode(65+j)}</b><span>${o}</span></label>`).join('')}<p class="answer" hidden></p></fieldset>`).join('')}<div id="quizResult" role="status"></div></section>
  <section class="sources"><span class="section-no">参考来源 · 可核实</span><ol>${current.sources.map(s=>`<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title} ↗</a></li>`).join('')}</ol></section>
  </div>`;
@@ -39,11 +39,13 @@ function render(){
  if(current.demo==='sdt')mountSDT();
  if(current.demo==='hysteresis')mountHysteresis();
  if(current.demo==='ema')mountEMA();
+ if(current.demo==='windup')mountWindup();
  archive();refreshProgress();
 }
 function demo(){
  if(current.demo==='ema')return `<section class="lab ema-lab" aria-label="指数移动平均交互实验"><div class="lab-top"><div><span class="section-no">可操作实验</span><h3>同一段读数，α 如何改变报警？</h3></div><div class="legend"><span class="blue">● 原始读数</span><span class="orange">● EMA 输出</span></div></div><canvas id="emaCanvas" width="1000" height="350"></canvas><div class="sliders"><label>新读数权重 α <output id="emaAlphaOut">0.20</output><input id="emaAlpha" type="range" min="0.05" max="1" step="0.05" value="0.2"></label></div><div class="metrics"><div><span>单次尖峰 84°C</span><strong id="emaSpike">—</strong><small>EMA 在该次采样的输出</small></div><div><span>真实升温后越线</span><strong id="emaCross">—</strong><small>超过 70°C 所需采样</small></div><div><span>原始读数越线</span><strong>第 1 次</strong><small>升温后第一次就到 100°C</small></div></div><p id="emaNote" class="lab-note"></p></section>`;
  if(current.demo==='hysteresis')return `<section class="lab hyst-lab" aria-label="回差控制交互实验"><div class="lab-top"><div><span class="section-no">可操作实验</span><h3>同一个 24°C，为什么会有两种输出？</h3></div><button id="hystReset" class="hyst-reset">重置为关闭</button></div><div class="hyst-status"><span>加热器状态</span><strong id="heaterState">关闭</strong><small id="hystRule">低于 23°C 开启 · 高于 25°C 关闭</small></div><div class="hyst-track"><span class="hyst-band" id="hystBand"></span><i id="hystMarker"></i></div><div class="hyst-axis"><span>18°C</span><span>目标 24°C</span><span>30°C</span></div><div class="sliders"><label>室内温度 <output id="hystTempOut">24.0°C</output><input id="hystTemp" type="range" min="18" max="30" step="0.1" value="24"></label><label>回差总宽度 <output id="hystWidthOut">2.0°C</output><input id="hystWidth" type="range" min="0" max="4" step="0.5" value="2"></label></div><p id="hystNote" class="lab-note"></p></section>`;
+ if(current.demo==='windup')return `<section class="lab wind-lab" aria-label="积分饱和交互实验"><div class="lab-top"><div><span class="section-no">可操作实验</span><h3>从 25°C 加热到 200°C：积分项如何“欠账”？</h3></div><button id="windReset" class="hyst-reset">重新加热</button></div><div class="wind-status"><span>温度峰值</span><strong id="windPeak">—</strong><small id="windState">积分累积中</small></div><div class="wind-bars"><div><span>比例项 P</span><i id="windBarP"></i></div><div><span>积分项 I（欠账）</span><i id="windBarI"></i></div><div><span>实际输出（饱和 100%）</span><i id="windBarU"></i></div></div><canvas id="windCanvas" width="1000" height="320"></canvas><div class="sliders"><label>积分增益 Ki <output id="windKiOut">0.05</output><input id="windKi" type="range" min="0" max="0.08" step="0.01" value="0.05"></label><label>抗积分饱和 <output id="windAntiOut">关</output><input id="windAnti" type="checkbox"></label></div><p id="windNote" class="lab-note"></p></section>`;
  return `<section class="lab" aria-label="信号检测交互实验"><div class="lab-top"><div><span class="section-no">可操作实验</span><h3>移动判决线，错误去了哪里？</h3></div><div class="legend"><span class="blue">● 无设备</span><span class="orange">● 有设备</span></div></div><canvas id="sdtCanvas" width="1000" height="350"></canvas><div class="sliders"><label>判决阈值 <output id="thresholdOut">50</output><input id="threshold" type="range" min="10" max="90" value="50"></label><label>模型分辨能力 <output id="distanceOut">2.0</output><input id="distance" type="range" min="4" max="40" value="20"></label></div><div class="metrics"><div><span>命中率</span><strong id="hit">—</strong><small>有设备且被发现</small></div><div><span>误报率</span><strong id="false">—</strong><small>无设备却被报警</small></div><div><span>漏报率</span><strong id="miss">—</strong><small>有设备却被漏掉</small></div></div><p id="labNote" class="lab-note"></p></section>`}
 function mountSDT(){
  const c=$('#sdtCanvas'),ctx=c.getContext('2d'),t=$('#threshold'),d=$('#distance');
@@ -85,6 +87,43 @@ function mountEMA(){
  }
  slider.oninput=draw;draw();
 }
+function mountWindup(){
+ const c=$('#windCanvas'),ctx=c.getContext('2d'),ki=$('#windKi'),anti=$('#windAnti');
+ if(!c||!ki||!anti)return;
+ const TARGET=200,ROOM=25,Kp=10,HEAT=3.5,LOSS=0.011,DT=0.5,STEPS=1200,PMAX=100,KT=0.05;
+ function simulate(){
+  const kv=+ki.value;let T=ROOM,I=0;const temps=[],Is=[],Us=[],Ps=[];let peak=ROOM,peakI=0,peakP=0;
+  for(let k=0;k<STEPS;k++){
+   const e=TARGET-T;const P=Kp*e;I+=kv*e*DT;
+   const raw=P+I;const U=Math.max(0,Math.min(PMAX,raw));
+   if(anti.checked&&U!==raw){I+=(U-raw)*KT*DT;if(I<0)I=0;}
+   T+=(U/PMAX*HEAT-LOSS*(T-ROOM))*DT;
+   temps.push(T);Is.push(I);Us.push(U);Ps.push(P);
+   if(T>peak){peak=T;peakP=P;peakI=I;}
+  }
+  return{temps,Is,Us,Ps,peak,peakI,peakP};
+ }
+ function draw(){
+  const r=simulate();
+  $('#windKiOut').value=(+ki.value).toFixed(2);$('#windAntiOut').value=anti.checked?'开':'关';
+  $('#windPeak').textContent=r.peak.toFixed(1)+'°C';
+  const over=r.peak-TARGET;
+  $('#windState').textContent=over>3?`超调 +${over.toFixed(1)}°C（积分欠账）`:over>0.5?`轻微超调 +${over.toFixed(1)}°C`:r.peak<TARGET-1?`未达目标，差 ${(TARGET-r.peak).toFixed(1)}°C`:'精准到达目标';
+  $('#windState').className=over>3?'is-on':'is-off';
+  const pk=r.temps.indexOf(r.peak);
+  const bar=(el,v)=>{el.style.width=Math.max(0,Math.min(100,v))+'%';};
+  bar($('#windBarP'),Math.min(100,r.Ps[pk]/PMAX*100));bar($('#windBarI'),Math.min(100,r.Is[pk]/3*100));bar($('#windBarU'),r.Us[pk]);
+  $('#windNote').textContent=anti.checked?'抗积分饱和已开启：执行器饱和时积分项被回拉，欠账不再堆积，超调明显减小。试着把 Ki 调大，观察峰值变化。':'积分项在加热全程不停累加“欠账”，即使加热器早已满功率。到达目标后欠账才慢慢释放，温度冲过头。打开抗积分饱和对比一下。';
+  const W=c.width,H=c.height,left=48,right=W-20,top=24,base=280;
+  const xp=i=>left+i/(STEPS-1)*(right-left),yp=v=>base-(v-15)/215*(base-top);
+  ctx.clearRect(0,0,W,H);ctx.font='13px sans-serif';ctx.lineWidth=1;
+  for(const v of [25,50,100,150,200]){ctx.strokeStyle='#29313c';ctx.beginPath();ctx.moveTo(left,yp(v));ctx.lineTo(right,yp(v));ctx.stroke();ctx.fillStyle='#6f7580';ctx.fillText(v+'°C',6,yp(v)+4);}
+  ctx.strokeStyle='#d6d9df';ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(left,yp(TARGET));ctx.lineTo(right,yp(TARGET));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#d6d9df';ctx.fillText('目标 200°C',right-92,yp(TARGET)-8);
+  ctx.beginPath();r.temps.forEach((v,i)=>i?ctx.lineTo(xp(i),yp(v)):ctx.moveTo(xp(i),yp(v)));ctx.strokeStyle='#edac77';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#6f7580';ctx.fillText('时间 →',right-60,310);
+ }
+ ki.oninput=draw;anti.onchange=draw;$('#windReset').onclick=draw;draw();
+}
 function grade(field){const i=+field.dataset.q,v=field.querySelector('input:checked');if(!v)return;const q=current.questions[i],ok=+v.value===q.answer;field.querySelectorAll('label').forEach((l,j)=>{l.classList.toggle('correct',j===q.answer);l.classList.toggle('wrong',j!==q.answer&&j===+v.value)});const p=field.querySelector('.answer');p.hidden=false;p.innerHTML=`<strong>答案解析 · ${ok?'理解到位':'再想一步'}</strong><span>正确答案 ${String.fromCharCode(65+q.answer)}。${q.why}</span>`;const answered=[...document.querySelectorAll('fieldset')].filter(f=>f.querySelector('input:checked'));if(answered.length===3){const score=answered.filter(f=>+f.querySelector('input:checked').value===current.questions[+f.dataset.q].answer).length;$('#quizResult').textContent=`本次 ${score}/3。${score===3?'可以进入下一层：尝试把同一框架迁移到另一个系统。':'先重读当前模型里最容易混淆的两个概念，再独立答一次。'}`;const s=store.get();s[current.id]={score,date:new Date().toISOString()};store.set(s);refreshProgress()}}
 render();
 </script>
@@ -97,5 +136,6 @@ render();
 @media(max-width:760px){.learn-shell{padding-bottom:55px}.learn-head{display:block;padding:28px 0 23px}.learn-head h1{font-size:35px;margin:16px 0 0;line-height:1.25}.learn-head h1 br{display:none}.learn-intro{margin-top:17px}.learn-intro>p{display:none}.learning-status{margin-top:0;font-size:10px;gap:8px 16px}.learn-archive a{flex-basis:210px;padding:12px 14px}.lesson-meta{margin-top:27px}.lesson-title{font-size:31px;line-height:1.35;margin:17px 0 14px}.lesson-lead{font-size:16px;line-height:1.8}.prediction{padding:28px 0}.prediction button{width:100%;margin-top:18px}.lesson-section{padding-top:36px}.lesson-section p{font-size:16px;line-height:1.9;margin-bottom:17px}.section-no{margin-bottom:12px}.lab{margin-top:30px}.quiz{padding:42px 0}.quiz legend{font-size:16px;line-height:1.7;padding-top:20px;margin-bottom:12px}.quiz label{padding:12px;margin:9px 0;gap:10px}.quiz .answer{font-size:14px;padding:14px!important}.transfer{margin-top:35px}.hint-btn{width:100%}.sources{padding-bottom:10px}.sources ol{padding-left:20px}.sources li{font-size:14px;margin:16px 0}}
 .hyst-reset{padding:9px 14px;border:1px solid #465367;border-radius:99px;color:var(--dim);min-height:40px}.hyst-status{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 16px;margin:28px 0}.hyst-status span{font-size:14px;color:var(--dim)}.hyst-status strong{grid-row:1/3;grid-column:2;font-size:30px}.hyst-status small{color:var(--lightblue)}.hyst-status .is-on{color:#edac77}.hyst-status .is-off{color:#75aaff}.hyst-track{position:relative;height:22px;margin:28px 3px 8px;background:#222b38;border-radius:20px}.hyst-band{position:absolute;inset:0 auto 0 0;background:#4b658044;border-inline:2px solid #9eb8db}.hyst-track i{position:absolute;top:-7px;width:4px;height:36px;background:#edac77;box-shadow:0 0 0 4px #edac7720;transform:translateX(-2px)}.hyst-axis{display:flex;justify-content:space-between;color:var(--gray);font:11px var(--mono);margin-bottom:28px}@media(max-width:760px){.hyst-reset{margin-top:12px}.hyst-status strong{font-size:26px}.hyst-status small{font-size:11px}}
 .ema-lab .sliders{grid-template-columns:1fr}.ema-lab .sliders label{max-width:520px}
+.wind-lab .sliders{grid-template-columns:1fr}.wind-lab .sliders label{max-width:520px}.wind-status{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;margin:24px 0 18px}.wind-status span{font-size:14px;color:var(--dim)}.wind-status strong{grid-row:1/3;grid-column:2;font-size:30px}.wind-status small{color:var(--lightblue)}.wind-status .is-on{color:#edac77}.wind-status .is-off{color:#75aaff}.wind-bars{display:grid;gap:10px;margin-bottom:22px}.wind-bars div{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:12px}.wind-bars span{font-size:13px;color:var(--dim)}.wind-bars i{display:block;height:14px;background:linear-gradient(90deg,#4b6580,#7595c7);border-radius:8px;min-width:2px}@media(max-width:760px){.wind-status strong{font-size:25px}.wind-status small{font-size:11px}.wind-bars div{grid-template-columns:110px 1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
